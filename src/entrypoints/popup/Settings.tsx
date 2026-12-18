@@ -1,0 +1,169 @@
+import { ChevronDown, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { LANGUAGES } from '@/lib/languages';
+import {
+  BOX_BACKGROUNDS,
+  DEFAULT_SETTINGS,
+  TEXT_COLORS,
+  type CaptionBox,
+  type MockSettings,
+  type TextStyle,
+} from '@/lib/settings';
+import { mockSettings, outputLanguage } from '@/lib/storage';
+import { BackHeader, Group, PositionPicker, SectionLabel, Slider, Swatches, ToggleRow } from './ui';
+
+interface SettingsProps {
+  initialLanguage: string;
+  initialSettings: MockSettings;
+  onBack: () => void;
+}
+
+export function Settings({ initialLanguage, initialSettings, onBack }: SettingsProps) {
+  const [language, setLanguage] = useState(initialLanguage);
+  const [settings, setSettings] = useState(initialSettings);
+
+  function chooseLanguage(code: string) {
+    setLanguage(code);
+    void outputLanguage.set(code); // YouTube tabs pick this up immediately.
+  }
+
+  function update(next: MockSettings) {
+    setSettings(next);
+    void mockSettings.set(next);
+  }
+  const updateText = (key: 'original' | 'translated', patch: Partial<TextStyle>) =>
+    update({ ...settings, [key]: { ...settings[key], ...patch } });
+  const updateBox = (patch: Partial<CaptionBox>) => update({ ...settings, box: { ...settings.box, ...patch } });
+
+  return (
+    <main className="screen settings">
+      <BackHeader title="Settings" onBack={onBack} />
+
+      <section className="section section-tight">
+        <SectionLabel>Output language</SectionLabel>
+        <label className="select">
+          <select value={language} aria-label="Output language" onChange={(event) => chooseLanguage(event.target.value)}>
+            {LANGUAGES.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={14} />
+        </label>
+        <div>
+          <ToggleRow
+            label="Show captions"
+            checked={settings.showCaptions}
+            onChange={(showCaptions) => update({ ...settings, showCaptions })}
+          />
+          <ToggleRow
+            label="Show original captions"
+            checked={settings.showOriginal}
+            onChange={(showOriginal) => update({ ...settings, showOriginal })}
+          />
+          <ToggleRow
+            label="Translation notes"
+            info="Short notes on idioms and references that don't translate directly."
+            checked={settings.translationNotes}
+            onChange={(translationNotes) => update({ ...settings, translationNotes })}
+          />
+        </div>
+      </section>
+
+      <hr className="divider" />
+
+      <section className="section">
+        <SectionLabel>Caption appearance</SectionLabel>
+        {(['original', 'translated'] as const).map((key) => (
+          <Group key={key} title={key === 'original' ? 'Original captions' : 'Translated captions'}>
+            <Slider
+              label="Size"
+              value={settings[key].size}
+              min={0.5}
+              max={2}
+              step={0.1}
+              format={(value) => `${value.toFixed(1)}x`}
+              onChange={(size) => updateText(key, { size })}
+            />
+            <Slider
+              label="Weight"
+              value={settings[key].weight}
+              min={300}
+              max={700}
+              step={100}
+              format={String}
+              onChange={(weight) => updateText(key, { weight })}
+            />
+            <Swatches
+              label="Color"
+              colors={TEXT_COLORS}
+              value={settings[key].color}
+              onChange={(color) => updateText(key, { color })}
+            />
+          </Group>
+        ))}
+        <Group title="Caption box">
+          <PositionPicker value={settings.box.position} onChange={(position) => updateBox({ position })} />
+          <Swatches
+            label="Background"
+            colors={BOX_BACKGROUNDS}
+            value={settings.box.background}
+            onChange={(background) => updateBox({ background })}
+          />
+          <Slider
+            label="Border radius"
+            value={settings.box.borderRadius}
+            min={0}
+            max={20}
+            step={1}
+            format={(value) => `${value}px`}
+            onChange={(borderRadius) => updateBox({ borderRadius })}
+          />
+          <Slider
+            label="Padding"
+            value={settings.box.padding}
+            min={4}
+            max={24}
+            step={1}
+            format={(value) => `${value}px`}
+            onChange={(padding) => updateBox({ padding })}
+          />
+          <Slider
+            label="Horizontal margin"
+            value={settings.box.horizontalMargin}
+            min={0}
+            max={25}
+            step={1}
+            format={(value) => `${value}%`}
+            onChange={(horizontalMargin) => updateBox({ horizontalMargin })}
+          />
+        </Group>
+        <Group>
+          <button
+            type="button"
+            className="button button-outline button-quiet"
+            onClick={() =>
+              update({
+                ...settings,
+                original: DEFAULT_SETTINGS.original,
+                translated: DEFAULT_SETTINGS.translated,
+                box: DEFAULT_SETTINGS.box,
+              })
+            }
+          >
+            Reset to defaults
+          </button>
+        </Group>
+      </section>
+
+      <hr className="divider" />
+
+      {/* Mock: there is no support inbox yet. */}
+      <button type="button" className="contact">
+        <Mail size={14} />
+        Contact Support
+      </button>
+    </main>
+  );
+}

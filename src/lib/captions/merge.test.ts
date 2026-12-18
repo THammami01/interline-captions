@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import fixture from './__fixtures__/kurzgesagt-ki.json';
+import type { Json3 } from './json3';
+import { isSameLanguage, languageTags } from './language';
+import { hasWordTiming, mergeTracks } from './merge';
+import { cleanText, createRevealer } from './text';
+
+const asrDe = fixture.asrDe as Json3;
+const asrEn = fixture.asrEn as Json3;
+const manDe = fixture.manDe as Json3;
+const manEn = fixture.manEn as Json3;
+const options = { sourceTag: 'DE', targetTag: 'EN', targetLocale: 'en' };
+
+/** The caption text the player would show at `ms`. */
+function shownAt(track: Json3, ms: number): string | undefined {
+  const event = track.events.find((e) => e.tStartMs <= ms && ms < e.tStartMs + (e.dDurationMs ?? 0));
+  return event?.segs?.map((seg) => seg.utf8).join('');
+}
+
+describe('cleanText', () => {
+  it('joins lines and collapses spaces', () => {
+    expect(cleanText('Der 1227 Human Eror Calendar ist endlich da. \nBleib dran oder hol ihn dir direkt im Shop.  ')).toBe(
+      'Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.',
+    );
+  });
+
+  it('repairs punctuation that auto-translate moves to the next line', () => {
+    expect(cleanText('decide to outsmart their overseers\n.  Knowing that it is unethical,')).toBe(
+      'decide to outsmart their overseers. Knowing that it is unethical,',
+    );
+    expect(cleanText('.  Science fiction?  No, that actually\nhappened recently.')).toBe(
+      'Science fiction? No, that actually happened recently.',
+    );
+  });
+
+  it('drops zero-width characters', () => {
+    expect(cleanText('the AI ​​only')).toBe('the AI only');
+  });
+});
+
+describe('createRevealer', () => {
+  it('fills the translation at the pace of the original', () => {
+    const reveal = createRevealer('but not anymore', 'en');
+    const original = 'aber jetzt nicht mehr';
+    const progress = (shown: string) => shown.length / original.length;
+    expect(reveal(progress('aber'))).toBe('but');
+    expect(reveal(progress('aber jetzt'))).toBe('but not');
+    expect(reveal(progress('aber jetzt nicht'))).toBe('but not');
+    expect(reveal(progress(original))).toBe('but not anymore');
+  });
+
+  it('always shows at least one word', () => {
+    expect(createRevealer('Unfortunately that is wrong', 'en')(0.01)).toBe('Unfortunately');
+  });
+
+  it('keeps punctuation with its word', () => {
+    const reveal = createRevealer('[music] Hello, world.', 'en');
+    expect(reveal(0.05)).toBe('[music]');
+    expect(reveal(0.6)).toBe('[music] Hello,');
+  });
+
+  it('splits languages written without spaces', () => {
+    const text = '今日は天気がいいです。';
+    const half = createRevealer(text, 'ja')(0.5);
+    expect(half.length).toBeGreaterThan(0);
+    expect(half.length).toBeLessThan(text.length);
+    expect(text.startsWith(half)).toBe(true);
+    expect(createRevealer(text, 'ja')(1)).toBe(text);
+  });
+});
+
+describe('language', () => {
+  it('treats regional variants as the same language', () => {
+    expect(isSameLanguage('en', 'en-GB')).toBe(true);
+    expect(isSameLanguage('he', 'iw')).toBe(true);
+    expect(isSameLanguage('de', 'en')).toBe(false);
+    expect(isSameLanguage('zh-Hans', 'zh-Hant')).toBe(false);
+    expect(isSameLanguage('zh-CN', 'zh-Hans')).toBe(true);
+  });
+
+  it('builds the line tags', () => {
+    expect(languageTags('de', 'en')).toEqual({ source: 'DE', target: 'EN' });
+    expect(languageTags('iw', 'en')).toEqual({ source: 'HE', target: 'EN' });
+    expect(languageTags('pt-BR', 'en')).toEqual({ source: 'PT', target: 'EN' });
+    expect(languageTags('zh-Hans', 'zh-Hant')).toEqual({ source: 'ZH-HANS', target: 'ZH-HANT' });
+  });
+});
+
+describe('mergeTracks: uploaded captions', () => {
+  const merged = mergeTracks(manDe, manEn, options);
+
+  it('is detected as captions without word timing', () => {
+    expect(hasWordTiming(manDe)).toBe(false);
+  });
+
+  it('shows original and translation in the same caption, with the original timing', () => {
+    expect(merged.events).toHaveLength(8);
+    expect(merged.events[0]).toMatchObject({ tStartMs: 120, dDurationMs: 9200 });
+    expect(merged.events[0]?.segs).toEqual([
+      {
+        utf8:
+          '[DE] Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.\n' +
+          '[EN] The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
+      },
+    ]);
+  });
+
+  it('cleans up the translation', () => {
+    expect(shownAt(merged, 26000)).toContain('[EN] secret society, and decide to outsmart their overseers. Knowing');
+    expect(shownAt(merged, 41000)).toContain('[EN] Science fiction? No, that actually happened recently.');
+  });
+});
+
+describe('mergeTracks: auto-generated captions', () => {
+  const merged = mergeTracks(asrDe, asrEn, options);
+
+  it('is detected as word-timed', () => {
+    expect(hasWordTiming(asrDe)).toBe(true);
+  });
+
+  it('grows both lines word by word', () => {
+    expect(shownAt(merged, 2000)).toBe('[DE] Human\n[EN] Human');
+    expect(shownAt(merged, 2600)).toBe('[DE] Human Era\n[EN] Human Era');
+    expect(shownAt(merged, 3100)).toBe('[DE] Human Era Kalender\n[EN] Human Era calendar');
+    expect(shownAt(merged, 5300)).toBe(
+      '[DE] Human Era Kalender ist endlich da. Bleib\n[EN] Human Era calendar is finally here. Stay',
+    );
+  });
+
+  it('keeps a finished line up for a moment before the next one replaces it', () => {
+    // "Bleib" ends the line at 5200 ms and "dran" starts the next at 5500 ms.
+    expect(shownAt(merged, 5900)).toBe(
+      '[DE] Human Era Kalender ist endlich da. Bleib\n[EN] Human Era calendar is finally here. Stay',
+    );
+    // At 6000 ms the next line appears with the words spoken meanwhile.
+    expect(shownAt(merged, 6000)).toBe('[DE] dran oder\n[EN] tuned or');
+    expect(shownAt(merged, 7600)).toBe('[DE] dran oder hole ihn dir direkt im Shop.\n[EN] tuned or get it directly from the shop.');
+  });
+
+  it('joins a line YouTube left untranslated to the next one', () => {
+    expect(shownAt(merged, 303500)).toBe(
+      '[DE] sie die Testbedingungen oder die Aufgabe verändert oder die Antwort einfach\n' +
+        '[EN] changing the test conditions or the task, or simply',
+    );
+    expect(shownAt(merged, 839500)).toBe(
+      '[DE] einen Cloud-Computer [musik] mit richtiger Internetverbindung zu hacken.\n' +
+        '[EN] hack a cloud computer [music] with a proper internet connection.',
+    );
+  });
+
+  it('handles translations without word timing and strips invisible characters', () => {
+    expect(shownAt(merged, 832500)).toBe('[DE] Informationen.\n[EN] information for that.');
+    expect(shownAt(merged, 297000)).toBe('[DE] Was wenn die KI die Resultate z.B. nur\n[EN] What if the AI only makes the results');
+  });
+
+  it('never shows two captions at once', () => {
+    merged.events.forEach((event, i) => {
+      const previous = merged.events[i - 1];
+      if (previous) expect(event.tStartMs).toBeGreaterThanOrEqual(previous.tStartMs + (previous.dDurationMs ?? 0));
+      expect(event.dDurationMs).toBeGreaterThan(0);
+    });
+  });
+
+  it('draws into one left-anchored window', () => {
+    expect(merged.events.every((e) => e.wpWinPosId === 1 && e.wsWinStyleId === 1 && e.aAppend === undefined)).toBe(true);
+  });
+});
