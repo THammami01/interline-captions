@@ -9,9 +9,6 @@
   --panel: #fafafa;
   --radio: #c7c7c7;
 
-  font-family: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 12px;
-  line-height: 1.3;
   color: var(--text);
   background: #fff;
 }
@@ -27,11 +24,19 @@ html {
   overflow: hidden;
 }
 
-body {
-  width: 312px;
+/*
+ * Chrome adds a stylesheet of its own to extension pages that gives the body
+ * the system font at 75% size. The font is set on the body itself, with a
+ * selector that outranks Chrome's whichever stylesheet comes first.
+ */
+html body {
+  width: 320px;
   max-height: 600px; /* Chrome's popup limit; taller content scrolls inside */
   margin: 0;
   overflow-y: auto;
+  font-family: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 h1,
@@ -63,7 +68,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
+  padding: 16px;
 }
 
 /* Header */
