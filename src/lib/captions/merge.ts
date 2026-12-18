@@ -20,6 +20,8 @@ export const DEFAULT_MIN_FULL_LINE_MS = 800;
 const MIN_TAIL_MS = 1000;
 /** Auto-generated captions: at most this many lines without a translation are joined to the next line. */
 const MAX_JOINED_LINES = 3;
+/** Auto-generated captions: the one window every caption is drawn into, as in YouTube's own tracks. */
+const WINDOW_ID = 1;
 
 /**
  * Combines the original track and YouTube's translation of it into one track
@@ -267,20 +269,31 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
       events.push({
         tStartMs: time,
         dDurationMs: stepEnd - time,
-        wpWinPosId: 1,
-        wsWinStyleId: 1,
+        wWinId: WINDOW_ID,
         segs: [{ utf8: formatDual(options, shown, phrase.translation ? reveal(fraction) : '') }],
       });
     });
   });
+  events.sort((a, b) => a.tStartMs - b.tStartMs);
+
+  // Every caption goes into one window that lasts the whole track, like
+  // YouTube's own auto-captions. The player keeps a window where the viewer
+  // drags it; captions that each opened a window of their own would jump back
+  // to the default position on the next word.
+  const last = events.at(-1);
+  const windowEvent: Json3Event = { tStartMs: 0, dDurationMs: last ? eventEnd(last) : 0, id: WINDOW_ID, wpWinPosId: 1, wsWinStyleId: 1 };
 
   return {
     wireMagic: 'pb3',
     pens: [{}],
+    // Mode 0: the window shows only the current caption, sized to fit it.
+    // Without it, the player treats a window holding many captions as one to
+    // lay out all of them in advance, and sizes the box to fit the whole track.
+    wsWinStyles: [{}, { mhModeHint: 0, juJustifCode: 0 }],
     // Anchor the box's left edge where YouTube anchors its own auto-captions,
     // so a growing line extends to the right instead of re-centring on every word.
-    wsWinStyles: [{}, { juJustifCode: 0 }],
     wpWinPositions: [{}, { apPoint: 6, ahHorPos: 20, avVerPos: 100 }],
-    events: events.sort((a, b) => a.tStartMs - b.tStartMs),
+    // The window comes first: the player looks it up when it reads each caption.
+    events: last ? [windowEvent, ...events] : [],
   };
 }

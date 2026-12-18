@@ -44,7 +44,11 @@ export interface Json3WindowPosition {
 export interface Json3WindowStyle {
   /** Text justification: 0 left, 1 right, 2 centre. */
   juJustifCode?: number;
-  /** 2 = roll-up (used by auto-generated captions). */
+  /**
+   * How the player draws the window: 0 shows only the current caption, sized
+   * to fit; 1 lays out all of the window's captions in advance; 2 rolls lines
+   * up (auto-generated captions). Unset, the player picks from the window's contents.
+   */
   mhModeHint?: number;
   sdScrollDir?: number;
 }

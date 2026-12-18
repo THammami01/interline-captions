@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './__fixtures__/kurzgesagt-ki.json';
-import type { Json3 } from './json3';
+import { eventEnd, textEvents, type Json3 } from './json3';
 import { isSameLanguage, languageTags } from './language';
 import { hasWordTiming, mergeTracks } from './merge';
 import { cleanText, createRevealer } from './text';
@@ -13,8 +13,8 @@ const options = { sourceTag: 'DE', targetTag: 'EN', targetLocale: 'en' };
 
 /** The caption text the player would show at `ms`. */
 function shownAt(track: Json3, ms: number): string | undefined {
-  const event = track.events.find((e) => e.tStartMs <= ms && ms < e.tStartMs + (e.dDurationMs ?? 0));
-  return event?.segs?.map((seg) => seg.utf8).join('');
+  const event = textEvents(track).find((e) => e.tStartMs <= ms && ms < eventEnd(e));
+  return event?.segs.map((seg) => seg.utf8).join('');
 }
 
 describe('cleanText', () => {
@@ -154,14 +154,21 @@ describe('mergeTracks: auto-generated captions', () => {
   });
 
   it('never shows two captions at once', () => {
-    merged.events.forEach((event, i) => {
-      const previous = merged.events[i - 1];
-      if (previous) expect(event.tStartMs).toBeGreaterThanOrEqual(previous.tStartMs + (previous.dDurationMs ?? 0));
+    const captions = textEvents(merged);
+    captions.forEach((event, i) => {
+      const previous = captions[i - 1];
+      if (previous) expect(event.tStartMs).toBeGreaterThanOrEqual(eventEnd(previous));
       expect(event.dDurationMs).toBeGreaterThan(0);
     });
   });
 
-  it('draws into one left-anchored window', () => {
-    expect(merged.events.every((e) => e.wpWinPosId === 1 && e.wsWinStyleId === 1 && e.aAppend === undefined)).toBe(true);
+  it('draws every caption into one left-anchored window that lasts the whole track, as YouTube does', () => {
+    // A window of its own per caption would lose the position the viewer drags the box to.
+    const [windowEvent, ...captions] = merged.events;
+    expect(windowEvent).toEqual({ tStartMs: 0, dDurationMs: eventEnd(captions.at(-1)!), id: 1, wpWinPosId: 1, wsWinStyleId: 1 });
+    expect(captions).toEqual(textEvents(merged));
+    expect(captions.every((e) => e.wWinId === 1 && e.wpWinPosId === undefined && e.aAppend === undefined)).toBe(true);
+    expect(merged.wpWinPositions?.[1]).toEqual({ apPoint: 6, ahHorPos: 20, avVerPos: 100 });
+    expect(merged.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
   });
 });
