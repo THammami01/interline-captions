@@ -1,16 +1,19 @@
 import { LogOut, Settings as SettingsIcon } from 'lucide-react';
 import type { Account } from '@/lib/storage';
-import { Header } from './ui';
+import { Header, Toggle } from './ui';
 
 interface HomeProps {
   account: Account | null;
   version: string;
+  /** Whether Dualine is on. */
+  enabled: boolean;
+  onEnabledChange: (enabled: boolean) => void;
   onSignIn: () => void;
   onSignOut: () => void;
   onOpenSettings: () => void;
 }
 
-export function Home({ account, version, onSignIn, onSignOut, onOpenSettings }: HomeProps) {
+export function Home({ account, version, enabled, onEnabledChange, onSignIn, onSignOut, onOpenSettings }: HomeProps) {
   return (
     <main className="screen">
       <Header version={version} />
@@ -26,8 +29,15 @@ export function Home({ account, version, onSignIn, onSignOut, onOpenSettings }: 
             </button>
           </div>
           <section className="card">
-            <h2 className="card-title">Dual captions are on</h2>
-            <p>Turn on captions (CC) in any YouTube video to see them in two languages.</p>
+            <div className="card-head">
+              <h2 className="card-title">{enabled ? 'Dual captions are on' : 'Dual captions are off'}</h2>
+              <Toggle label="Dual captions" checked={enabled} onChange={onEnabledChange} />
+            </div>
+            <p>
+              {enabled
+                ? 'Turn on captions (CC) in any YouTube video to see them in two languages.'
+                : 'YouTube shows its own captions until you turn this back on.'}
+            </p>
           </section>
         </>
       ) : (

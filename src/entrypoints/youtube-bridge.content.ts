@@ -1,6 +1,14 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { DEFAULT_CAPTION_SETTINGS, SETTINGS_ATTRIBUTE, SETTINGS_EVENT, type CaptionSettings } from '@/lib/bridge';
-import { account, captionPosition, outputLanguage, prefixStyle, streamWords, type StoredItem } from '@/lib/storage';
+import {
+  account,
+  captionPosition,
+  enabled,
+  outputLanguage,
+  prefixStyle,
+  streamWords,
+  type StoredItem,
+} from '@/lib/storage';
 
 // Passes the caption settings from extension storage to the caption hook in
 // YouTube's page, now and whenever they are changed in the popup.
@@ -32,6 +40,7 @@ export default defineContentScript({
     };
 
     await Promise.all([
+      follow(enabled, (value) => (settings.enabled = value)),
       follow(outputLanguage, (value) => (settings.outputLanguage = value)),
       follow(prefixStyle, (value) => (settings.prefix = value)),
       follow(streamWords, (value) => (settings.streamWords = value)),

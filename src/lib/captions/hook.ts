@@ -128,8 +128,8 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
   const build: Build = async (requestUrl) => {
     try {
       const settings = await getSettings();
-      // Signed out, or the bridge never reported: YouTube's own captions.
-      if (!settings.signedIn) return null;
+      // Signed out, switched off, or the bridge never reported: YouTube's own captions.
+      if (!settings.signedIn || !settings.enabled) return null;
       const source = requestUrl.searchParams.get('lang') ?? '';
       const target = settings.outputLanguage;
       if (isSameLanguage(source, target)) return null;

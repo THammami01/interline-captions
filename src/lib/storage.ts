@@ -81,6 +81,9 @@ export async function resetItems(items: readonly StoredItem<unknown>[]): Promise
   }
 }
 
+/** Whether Dualine is on. Off, YouTube's captions show unchanged and videos get no sign-in button. */
+export const enabled = defineItem<boolean>('enabled', DEFAULT_CAPTION_SETTINGS.enabled);
+
 /** Which language the second caption line is in. */
 export const outputLanguage = defineItem('outputLanguage', DEFAULT_OUTPUT_LANGUAGE);
 

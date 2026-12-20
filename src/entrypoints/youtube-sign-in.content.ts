@@ -2,10 +2,10 @@ import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { OPEN_SIGN_IN, type OpenSignInMessage } from '@/lib/messages';
 import { createSignInButton, loadSignInButtonFont, placeSignInButton } from '@/lib/sign-in-button';
-import { account } from '@/lib/storage';
+import { account, enabled } from '@/lib/storage';
 
 // Shows "Sign in to translate" at the top right of the video while nobody is
-// signed in. Clicking it opens the popup at the sign-in form.
+// signed in and Dualine is on. Clicking it opens the popup at the sign-in form.
 export default defineContentScript({
   matches: ['https://www.youtube.com/*'],
   async main(ctx) {
@@ -16,10 +16,11 @@ export default defineContentScript({
     });
 
     let signedIn = (await account.get()) !== null;
+    let on = await enabled.get();
     // YouTube changes pages without reloading, and builds its player some time
     // after the page loads; checking every second covers both.
     const update = () => {
-      const player = !signedIn && location.pathname === '/watch' ? document.querySelector('#movie_player') : null;
+      const player = on && !signedIn && location.pathname === '/watch' ? document.querySelector('#movie_player') : null;
       if (!player) {
         button.remove();
         return;
@@ -31,6 +32,12 @@ export default defineContentScript({
     ctx.onInvalidated(
       account.watch((value) => {
         signedIn = value !== null;
+        update();
+      }),
+    );
+    ctx.onInvalidated(
+      enabled.watch((value) => {
+        on = value;
         update();
       }),
     );

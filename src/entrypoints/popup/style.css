@@ -235,12 +235,18 @@ button {
 .card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 33px 16px 16px;
+  gap: 6px;
+  padding: 14px 16px 16px;
   /* Drawn outside the box: the card is a pixel wider than the buttons on each side. */
   outline: 1px solid #e7e7e7;
-  text-align: center;
+}
+
+/* The title, with the on/off switch at its right. */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .card-title {

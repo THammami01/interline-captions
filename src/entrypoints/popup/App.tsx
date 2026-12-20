@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isCodeAlive } from '@/lib/auth';
 import {
   account as accountItem,
+  enabled as enabledItem,
   pendingSignIn as pendingItem,
   signInRequested,
   type Account,
@@ -16,6 +17,8 @@ type View = 'home' | 'email' | 'code' | 'settings';
 
 interface Loaded {
   account: Account | null;
+  /** Whether Dualine is on. */
+  enabled: boolean;
   settings: SettingsValues;
 }
 
@@ -28,8 +31,9 @@ export function App() {
 
   useEffect(() => {
     void (async () => {
-      const [account, settings, savedPending, requested] = await Promise.all([
+      const [account, enabled, settings, savedPending, requested] = await Promise.all([
         accountItem.get(),
+        enabledItem.get(),
         loadSettings(),
         pendingItem.get(),
         signInRequested.get(),
@@ -45,7 +49,7 @@ export function App() {
           setView('email'); // opened by the button on a video
         }
       }
-      setLoaded({ account, settings });
+      setLoaded({ account, enabled, settings });
     })();
   }, []);
 
@@ -54,6 +58,11 @@ export function App() {
   async function setAccount(account: Account | null) {
     await accountItem.set(account);
     setLoaded((current) => current && { ...current, account });
+  }
+
+  function setEnabled(enabled: boolean) {
+    setLoaded((current) => current && { ...current, enabled });
+    void enabledItem.set(enabled); // open YouTube tabs follow it
   }
 
   async function savePending(next: PendingSignIn | null) {
@@ -106,6 +115,8 @@ export function App() {
         <Home
           account={loaded.account}
           version={extensionVersion()}
+          enabled={loaded.enabled}
+          onEnabledChange={setEnabled}
           onSignIn={() => setView('email')}
           onSignOut={() => void setAccount(null)}
           onOpenSettings={() => setView('settings')}

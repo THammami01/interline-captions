@@ -18,6 +18,8 @@ export const DEFAULT_OUTPUT_LANGUAGE = 'en';
 
 /** The settings the caption hook works with. */
 export interface CaptionSettings {
+  /** The switch on the popup's main screen. Off, YouTube's own captions show. */
+  enabled: boolean;
   /** The language of the second line. */
   outputLanguage: string;
   prefix: PrefixStyle;
@@ -29,6 +31,7 @@ export interface CaptionSettings {
 }
 
 export const DEFAULT_CAPTION_SETTINGS: CaptionSettings = {
+  enabled: true,
   outputLanguage: DEFAULT_OUTPUT_LANGUAGE,
   prefix: DEFAULT_PREFIX_STYLE,
   streamWords: true,
@@ -50,8 +53,9 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { outputLanguage, prefix, streamWords, position, signedIn } = value as Record<string, unknown>;
+  const { enabled, outputLanguage, prefix, streamWords, position, signedIn } = value as Record<string, unknown>;
   return {
+    enabled: typeof enabled === 'boolean' ? enabled : DEFAULT_CAPTION_SETTINGS.enabled,
     outputLanguage:
       typeof outputLanguage === 'string' && outputLanguage ? outputLanguage : DEFAULT_CAPTION_SETTINGS.outputLanguage,
     prefix: PREFIX_STYLES.find((style) => style === prefix) ?? DEFAULT_CAPTION_SETTINGS.prefix,
