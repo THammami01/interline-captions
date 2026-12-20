@@ -1,8 +1,8 @@
 {
   "name": "interline",
   "private": true,
-  "version": "0.0.1",
-  "description": "Original and translated YouTube captions together, in YouTube's own caption box.",
+  "version": "0.1.0",
+  "description": "YouTube captions in several languages at once, one line per language, inside YouTube's own caption box.",
   "type": "module",
   "scripts": {
     "dev": "wxt",

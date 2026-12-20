@@ -19,7 +19,8 @@ export const SUPABASE_PUBLISHABLE_KEY: string = 'sb_publishable_628TPOi4uxyQoDc3
  * Empty for now: Google sign-in is off, and the popup shows no Google button.
  * To turn it on, also add 'identity' back to the manifest's permissions in
  * wxt.config.ts: Google's sign-in window needs it. The sign-in form's consent
- * boxes don't cover Google's button yet: make them apply to it too.
+ * boxes don't cover Google's button yet: make them apply to it too. Add
+ * Google to PRIVACY.md as well, as a party that handles sign-in data.
  */
 export const GOOGLE_CLIENT_ID: string = '';
 

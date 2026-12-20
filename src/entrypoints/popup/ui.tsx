@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
+import { version } from '@@/package.json';
 
 export const APP_NAME = 'interline';
 /** Where "Contact Support" writes to. */
@@ -12,7 +13,7 @@ export function extensionVersion(): string {
   try {
     return browser.runtime.getManifest().version;
   } catch {
-    return '0.0.1'; // popup opened outside the extension, as a design preview
+    return version; // popup opened outside the extension, as a design preview
   }
 }
 
