@@ -124,6 +124,8 @@ export interface PendingSignIn {
   email: string;
   /** When, in ms since the epoch. */
   sentAt: number;
+  /** "Email me about updates" was ticked: saved on the account once the code checks out. */
+  emailUpdates?: boolean;
 }
 
 /**

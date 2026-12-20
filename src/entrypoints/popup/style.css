@@ -343,6 +343,102 @@ button {
   color: var(--muted);
 }
 
+/* Sign-in consent: "Agree to all" boxed on its own, over the two choices it ticks. */
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.consent-all,
+.consent-item {
+  display: flex;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* The same size as the email field above it, and padded like it. */
+.consent-all {
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  font-weight: 600;
+}
+
+/* Indented a little under "Agree to all": 12px past its box, which sits 13px in. */
+.consent-item {
+  align-items: flex-start;
+  padding: 0 12px 0 25px;
+  line-height: 16px;
+}
+
+.consent-item .checkbox {
+  margin-top: 1px;
+}
+
+.consent-note {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* Square, like the popup's other controls: blue with a white tick when on. */
+.checkbox {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--field-border);
+  background: #fff;
+  appearance: none;
+  cursor: pointer;
+}
+
+.checkbox::before {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  content: '';
+  transform: scale(0);
+}
+
+.checkbox:checked,
+.checkbox:indeterminate {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.checkbox:checked::before {
+  transform: scale(1);
+}
+
+/* Some of what it covers is ticked: a dash. */
+.checkbox:indeterminate::before {
+  height: 2px;
+  clip-path: none;
+  transform: scale(1);
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.checkbox-big {
+  width: 16px;
+  height: 16px;
+}
+
+.checkbox-big::before {
+  width: 10px;
+  height: 10px;
+}
+
 /* Under the field it is about, closer to it than to the button below. */
 .form-error {
   margin-top: -6px;

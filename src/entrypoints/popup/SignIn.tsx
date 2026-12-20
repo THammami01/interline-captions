@@ -8,6 +8,7 @@ import {
   resendWaitSeconds,
   sendCode,
   SignInError,
+  UPDATES_CONSENT_TEXT,
   verifyCode,
 } from '@/lib/auth';
 import { isGoogleSignInConfigured } from '@/lib/backend';
@@ -32,16 +33,28 @@ function sendFailure(error: unknown): string {
   }
 }
 
+/** What the sign-in form's boxes say was agreed to. */
+export interface Consent {
+  /** "Email me about updates": up to the user. */
+  updates: boolean;
+  /** "Email me sign-in codes": needed to sign in. */
+  codes: boolean;
+}
+
+export const NO_CONSENT: Consent = { updates: false, codes: false };
+
 interface EmailStepProps {
   initialEmail: string;
+  initialConsent: Consent;
   /** Google sign-in was tried and didn't work. */
   googleFailed: boolean;
   onBack: () => void;
-  onCodeSent: (email: string) => void;
+  onCodeSent: (email: string, emailUpdates: boolean) => void;
 }
 
-export function EmailStep({ initialEmail, googleFailed, onBack, onCodeSent }: EmailStepProps) {
+export function EmailStep({ initialEmail, initialConsent, googleFailed, onBack, onCodeSent }: EmailStepProps) {
   const [email, setEmail] = useState(initialEmail);
+  const [consent, setConsent] = useState(initialConsent);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [googleError, setGoogleError] = useState(googleFailed ? GOOGLE_FAILED : '');
@@ -50,7 +63,7 @@ export function EmailStep({ initialEmail, googleFailed, onBack, onCodeSent }: Em
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!valid || sending) return;
+    if (!valid || !consent.codes || sending) return;
     setSending(true);
     setError('');
     const address = normalizeEmail(email);
@@ -61,7 +74,7 @@ export function EmailStep({ initialEmail, googleFailed, onBack, onCodeSent }: Em
       setError(sendFailure(failure));
       return;
     }
-    onCodeSent(address);
+    onCodeSent(address, consent.updates);
   }
 
   function continueWithGoogle() {
@@ -112,11 +125,61 @@ export function EmailStep({ initialEmail, googleFailed, onBack, onCodeSent }: Em
             {error}
           </p>
         )}
-        <button type="submit" className="button button-primary" disabled={!valid || sending}>
+        <ConsentBoxes consent={consent} onChange={setConsent} />
+        <button type="submit" className="button button-primary" disabled={!valid || !consent.codes || sending}>
           {sending ? 'Sending…' : 'Send code'}
         </button>
       </form>
     </main>
+  );
+}
+
+/** "Agree to all" in a box of its own, over the two choices it ticks. None starts ticked. */
+function ConsentBoxes({ consent, onChange }: { consent: Consent; onChange: (next: Consent) => void }) {
+  const all = consent.updates && consent.codes;
+  const some = consent.updates || consent.codes;
+  const allBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // Half-ticked while only one of the two is.
+    if (allBox.current) allBox.current.indeterminate = some && !all;
+  }, [some, all]);
+
+  return (
+    <div className="consent">
+      <label className="consent-all">
+        <input
+          ref={allBox}
+          type="checkbox"
+          className="checkbox checkbox-big"
+          checked={all}
+          onChange={() => onChange({ updates: !all, codes: !all })}
+        />
+        Agree to all
+      </label>
+      <label className="consent-item">
+        <input
+          type="checkbox"
+          className="checkbox"
+          checked={consent.updates}
+          onChange={(event) => onChange({ ...consent, updates: event.target.checked })}
+        />
+        <span>
+          {UPDATES_CONSENT_TEXT}
+          <span className="consent-note">Unsubscribe anytime.</span>
+        </span>
+      </label>
+      <label className="consent-item">
+        <input
+          type="checkbox"
+          className="checkbox"
+          checked={consent.codes}
+          onChange={(event) => onChange({ ...consent, codes: event.target.checked })}
+        />
+        <span>
+          Email me sign-in codes
+        </span>
+      </label>
+    </div>
   );
 }
 

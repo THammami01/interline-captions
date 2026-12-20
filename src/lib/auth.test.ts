@@ -5,15 +5,17 @@ import {
   isCodeAlive,
   isValidEmail,
   normalizeEmail,
+  recordUpdatesConsent,
   resendWaitSeconds,
   sendCode,
   SignInError,
+  UPDATES_CONSENT_TEXT,
   verifyCode,
 } from './auth';
 
 const backend = vi.hoisted(() => ({
   configured: true,
-  auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signOut: vi.fn() },
+  auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signOut: vi.fn(), updateUser: vi.fn() },
 }));
 
 vi.mock('./backend', () => ({
@@ -96,6 +98,45 @@ describe('auth', () => {
     expect(backend.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     backend.auth.signOut.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await expect(endSession()).resolves.toBeUndefined();
+  });
+
+  it('saves a consent to updates on the account, with when and the words agreed to', async () => {
+    backend.auth.updateUser.mockResolvedValueOnce({ data: { user: {} }, error: null });
+    expect(await recordUpdatesConsent()).toBe(true);
+    const { data } = backend.auth.updateUser.mock.calls[0]![0] as { data: Record<string, unknown> };
+    expect(data).toEqual({
+      email_updates: true,
+      email_updates_agreed_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+      email_updates_wording: 'Email me about updates',
+    });
+    expect(UPDATES_CONSENT_TEXT).toBe('Email me about updates');
+  });
+
+  it("goes on without the consent when it can't be saved", async () => {
+    backend.auth.updateUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 401 } });
+    expect(await recordUpdatesConsent()).toBe(false);
+    backend.auth.updateUser.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(await recordUpdatesConsent()).toBe(false);
+    backend.configured = false;
+    expect(await recordUpdatesConsent()).toBe(false);
+    expect(backend.auth.updateUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops waiting for the consent to be saved after five seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      backend.auth.updateUser.mockReturnValueOnce(new Promise(() => {}));
+      const saved = recordUpdatesConsent();
+      await vi.advanceTimersByTimeAsync(4999);
+      let settled = false;
+      void saved.then(() => (settled = true));
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await saved).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('checks and tidies email addresses', () => {

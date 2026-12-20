@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { endSession, isCodeAlive } from '@/lib/auth';
+import { endSession, isCodeAlive, recordUpdatesConsent } from '@/lib/auth';
 import {
   account as accountItem,
   enabled as enabledItem,
@@ -11,7 +11,7 @@ import {
 } from '@/lib/storage';
 import { Home } from './Home';
 import { loadSettings, Settings, type SettingsValues } from './Settings';
-import { CodeStep, EmailStep } from './SignIn';
+import { CodeStep, EmailStep, NO_CONSENT } from './SignIn';
 import { extensionVersion } from './ui';
 
 type View = 'home' | 'email' | 'code' | 'settings';
@@ -89,11 +89,13 @@ export function App() {
       return (
         <EmailStep
           initialEmail={email}
+          // Back from the code: the boxes stay as they were ticked.
+          initialConsent={pending ? { updates: pending.emailUpdates ?? false, codes: true } : NO_CONSENT}
           googleFailed={googleFailed}
           onBack={() => setView('home')}
-          onCodeSent={async (sentTo) => {
+          onCodeSent={async (sentTo, emailUpdates) => {
             setEmail(sentTo);
-            await savePending({ email: sentTo, sentAt: Date.now() });
+            await savePending({ email: sentTo, sentAt: Date.now(), emailUpdates });
             setView('code');
           }}
         />
@@ -105,8 +107,10 @@ export function App() {
           email={pending.email}
           sentAt={pending.sentAt}
           onBack={() => setView('email')}
-          onResent={(sentAt) => void savePending({ email: pending.email, sentAt })}
+          onResent={(sentAt) => void savePending({ ...pending, sentAt })}
           onVerified={async (verifiedEmail) => {
+            // Before the account is set, which takes the popup home.
+            if (pending.emailUpdates) await recordUpdatesConsent();
             await setAccount({ email: verifiedEmail });
             await savePending(null);
             setView('home');

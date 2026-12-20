@@ -86,6 +86,40 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return data.user?.email ?? email;
 }
 
+/** The words next to the updates box, saved with each consent as a record of what was agreed to. */
+export const UPDATES_CONSENT_TEXT = 'Email me about updates';
+
+/** How long saving a consent may take before signing in goes ahead without it. */
+const CONSENT_TIMEOUT_MS = 5000;
+
+/**
+ * Notes on the signed-in account that its owner agreed to emails about
+ * updates: when, and to which words. Gives whether it was saved. Signing in
+ * goes ahead either way; an account without the note just isn't emailed.
+ */
+export async function recordUpdatesConsent(): Promise<boolean> {
+  if (!isBackendConfigured()) return false;
+  const data = {
+    email_updates: true,
+    email_updates_agreed_at: new Date().toISOString(),
+    email_updates_wording: UPDATES_CONSENT_TEXT,
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), CONSENT_TIMEOUT_MS);
+  });
+  try {
+    const saved = supabase()
+      .auth.updateUser({ data })
+      .then(({ error }) => !error);
+    return await Promise.race([saved, timeout]);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Ends this browser's session with Supabase. Signing out of Interline goes ahead even if this fails. */
 export async function endSession(): Promise<void> {
   if (!isBackendConfigured()) return;
