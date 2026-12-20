@@ -7,7 +7,7 @@
 export const SIGN_IN_BUTTON_TEXT = "Sign in to translate — it's free";
 
 /** The popup's font, under a name of its own so nothing on the page clashes with it. */
-const FONT_FAMILY = 'Dualine Mono';
+const FONT_FAMILY = 'Interline Mono';
 
 /** lucide's log-in icon. */
 const ICON_PATHS = ['m10 17 5-5-5-5', 'M15 12H3', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'];
@@ -81,7 +81,7 @@ const PRESS_KEYS = new Set(['Enter', ' ']);
 /** Builds the button. Show it with `placeSignInButton`. */
 export function createSignInButton(onClick: () => void): HTMLElement {
   const host = document.createElement('div');
-  host.id = 'dualine-sign-in';
+  host.id = 'interline-sign-in';
   const root = host.attachShadow({ mode: 'open' });
 
   const style = document.createElement('style');

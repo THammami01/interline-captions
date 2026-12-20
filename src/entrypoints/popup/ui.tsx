@@ -4,7 +4,7 @@ import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
 
-export const APP_NAME = 'dualine';
+export const APP_NAME = 'interline';
 /** Where "Contact Support" writes to. */
 export const SUPPORT_EMAIL = 'contact@tarekhammami.com';
 

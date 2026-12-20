@@ -24,7 +24,7 @@ function previewStorage(areaName: AreaName): Storage {
   return areaName === 'session' ? sessionStorage : localStorage;
 }
 
-const previewKey = (key: string) => `dualine:${key}`;
+const previewKey = (key: string) => `interline:${key}`;
 
 /** A value in the extension's storage. */
 function defineItem<T>(key: string, fallback: T, areaName: AreaName = 'local'): StoredItem<T> {
@@ -81,7 +81,7 @@ export async function resetItems(items: readonly StoredItem<unknown>[]): Promise
   }
 }
 
-/** Whether Dualine is on. Off, YouTube's captions show unchanged and videos get no sign-in button. */
+/** Whether Interline is on. Off, YouTube's captions show unchanged and videos get no sign-in button. */
 export const enabled = defineItem<boolean>('enabled', DEFAULT_CAPTION_SETTINGS.enabled);
 
 /** Which language the second caption line is in. */
@@ -100,7 +100,7 @@ export interface Account {
   email: string;
 }
 
-/** Who is signed in. Dual captions only show while someone is. */
+/** Who is signed in. Interline's captions only show while someone is. */
 export const account = defineItem<Account | null>('account', null);
 
 export interface PendingSignIn {

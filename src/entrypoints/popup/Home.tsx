@@ -5,7 +5,7 @@ import { Header, Toggle } from './ui';
 interface HomeProps {
   account: Account | null;
   version: string;
-  /** Whether Dualine is on. */
+  /** Whether Interline is on. */
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
   onSignIn: () => void;
@@ -30,8 +30,8 @@ export function Home({ account, version, enabled, onEnabledChange, onSignIn, onS
           </div>
           <section className="card">
             <div className="card-head">
-              <h2 className="card-title">{enabled ? 'Dual captions are on' : 'Dual captions are off'}</h2>
-              <Toggle label="Dual captions" checked={enabled} onChange={onEnabledChange} />
+              <h2 className="card-title">{enabled ? 'Interline is on' : 'Interline is off'}</h2>
+              <Toggle label="Interline" checked={enabled} onChange={onEnabledChange} />
             </div>
             <p>
               {enabled

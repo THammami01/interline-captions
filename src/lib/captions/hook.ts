@@ -20,7 +20,7 @@ import { mergeTracks } from './merge';
  * YouTube asks for one, the proof-of-origin token) a hand-built URL would lack.
  */
 
-const LOG_PREFIX = '[Dualine]';
+const LOG_PREFIX = '[Interline]';
 /** How long a caption request waits for the bridge to report the settings. */
 const SETTINGS_WAIT_MS = 1500;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -39,9 +39,9 @@ interface PlayerElement extends HTMLElement {
 }
 
 export function installCaptionHook(): void {
-  const page = window as Window & { __dualineCaptionHook?: true };
-  if (page.__dualineCaptionHook) return;
-  page.__dualineCaptionHook = true;
+  const page = window as Window & { __interlineCaptionHook?: true };
+  if (page.__interlineCaptionHook) return;
+  page.__interlineCaptionHook = true;
 
   const settings = watchSettings();
   const build = createTrackBuilder(settings.get);

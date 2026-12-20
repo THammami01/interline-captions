@@ -1,4 +1,4 @@
-# Dualine (prototype)
+# Interline (prototype)
 
 A Chrome extension that shows YouTube captions in two languages at once, the original and
 YouTube's own auto-translation, inside YouTube's caption box:
@@ -27,11 +27,11 @@ While working on it, `npm run dev` keeps `.output/chrome-mv3-dev` up to date; lo
   player asks for a caption track (`/api/timedtext`, `fmt=json3`), the hook downloads that track twice,
   as is and translated by YouTube (`tlang`), merges the two (`src/lib/captions/merge.ts`) and hands the
   result to the player, which renders it like any other track.
-- `src/entrypoints/youtube-bridge.content.ts` passes the caption settings (whether Dualine is on,
+- `src/entrypoints/youtube-bridge.content.ts` passes the caption settings (whether Interline is on,
   output language, line prefix, word streaming, caption position, whether someone is signed in) from
   extension storage to the page, and the hook reloads the captions when they change.
 - `src/entrypoints/youtube-sign-in.content.ts` puts the sign-in button on the video while nobody is
-  signed in and Dualine is on. Clicking it asks `src/entrypoints/background.ts` to open the popup at the sign-in form.
+  signed in and Interline is on. Clicking it asks `src/entrypoints/background.ts` to open the popup at the sign-in form.
 - `src/lib/auth.ts` is the sign-in by emailed code. There is no server yet, so nothing is sent and the
   code is always `000000`; the requests a server would answer are commented out.
 - `src/entrypoints/popup/` is the React popup: sign-in, an on/off switch, and Settings for the output
@@ -73,9 +73,13 @@ What you see:
 
 ## Renaming
 
-"Dualine" is a placeholder. The name lives in `wxt.config.ts` (`manifest.name`), `APP_NAME` in
-`src/entrypoints/popup/ui.tsx` and the popup's `index.html`; the icon is drawn by
-`scripts/generate-icons.mjs`. The support address is `SUPPORT_EMAIL`, next to `APP_NAME`.
+The name, Interline, lives in `wxt.config.ts` (`manifest.name`), `APP_NAME` in
+`src/entrypoints/popup/ui.tsx`, the popup's `index.html` and the main screen's switch (`Home.tsx`).
+In lower case it also starts the names used inside YouTube's page: the settings attribute and event
+(`src/lib/bridge.ts`), the hook's install flag and log prefix (`src/lib/captions/hook.ts`), the
+sign-in button's element and font (`src/lib/sign-in-button.ts`) and the sign-in message
+(`src/lib/messages.ts`). The icon is drawn by `scripts/generate-icons.mjs`. The support address is
+`SUPPORT_EMAIL`, next to `APP_NAME`.
 
 ## Limits
 

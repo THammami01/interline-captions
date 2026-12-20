@@ -5,7 +5,7 @@ import { createSignInButton, loadSignInButtonFont, placeSignInButton } from '@/l
 import { account, enabled } from '@/lib/storage';
 
 // Shows "Sign in to translate" at the top right of the video while nobody is
-// signed in and Dualine is on. Clicking it opens the popup at the sign-in form.
+// signed in and Interline is on. Clicking it opens the popup at the sign-in form.
 export default defineContentScript({
   matches: ['https://www.youtube.com/*'],
   async main(ctx) {

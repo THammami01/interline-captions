@@ -12,8 +12,8 @@ import {
  * caption hook runs. The bridge content script writes the caption settings
  * onto <html> as JSON and fires an event whenever they change.
  */
-export const SETTINGS_ATTRIBUTE = 'data-dualine-settings';
-export const SETTINGS_EVENT = 'dualine:settings';
+export const SETTINGS_ATTRIBUTE = 'data-interline-settings';
+export const SETTINGS_EVENT = 'interline:settings';
 export const DEFAULT_OUTPUT_LANGUAGE = 'en';
 
 /** The settings the caption hook works with. */
@@ -26,7 +26,7 @@ export interface CaptionSettings {
   /** Auto-generated captions: word by word as they are spoken, or each line whole. */
   streamWords: boolean;
   position: BoxPosition;
-  /** Dual captions are for signed-in users; YouTube's own show otherwise. */
+  /** Interline's captions are for signed-in users; YouTube's own show otherwise. */
   signedIn: boolean;
 }
 

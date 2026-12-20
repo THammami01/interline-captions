@@ -17,7 +17,7 @@ type View = 'home' | 'email' | 'code' | 'settings';
 
 interface Loaded {
   account: Account | null;
-  /** Whether Dualine is on. */
+  /** Whether Interline is on. */
   enabled: boolean;
   settings: SettingsValues;
 }
