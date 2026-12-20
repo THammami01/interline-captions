@@ -51,6 +51,7 @@ describe('auth', () => {
     };
     expect(await failing({ status: 429, code: 'over_email_send_rate_limit' })).toBe('too-soon');
     expect(await failing({ status: 400, code: 'email_address_invalid' })).toBe('bad-email');
+    expect(await failing({ status: 403, message: "Temporary email addresses can't be used." })).toBe('temporary-email');
     expect(await failing({ status: 500, code: 'unexpected_failure' })).toBe('failed');
     expect(await failing({ status: 0, name: 'AuthRetryableFetchError' })).toBe('failed'); // offline
   });

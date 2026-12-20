@@ -25,6 +25,8 @@ function sendFailure(error: unknown): string {
       return 'Wait a minute before asking for another code.';
     case 'bad-email':
       return "That email address can't be used.";
+    case 'temporary-email':
+      return "Temporary email addresses can't be used. Try your usual one.";
     default:
       return "Couldn't send the code. Try again.";
   }

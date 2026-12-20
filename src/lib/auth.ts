@@ -43,7 +43,7 @@ export function resendWaitSeconds(sentAt: number, now = Date.now()): number {
  * for too soon after the last, the address was refused, the user closed
  * Google's window, or anything else.
  */
-export type SignInProblem = 'unavailable' | 'too-soon' | 'bad-email' | 'cancelled' | 'failed';
+export type SignInProblem = 'unavailable' | 'too-soon' | 'bad-email' | 'temporary-email' | 'cancelled' | 'failed';
 
 export class SignInError extends Error {
   constructor(
@@ -58,6 +58,8 @@ export class SignInError extends Error {
 function problemOf(error: AuthError): SignInProblem {
   if (error.status === 429) return 'too-soon';
   if (error.code === 'email_address_invalid') return 'bad-email';
+  // The sign-up check in supabase/block-temporary-emails.sql answers 403.
+  if (error.status === 403) return 'temporary-email';
   return 'failed';
 }
 
