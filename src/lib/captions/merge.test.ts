@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { BoxPosition } from '../settings';
 import fixture from './__fixtures__/kurzgesagt-ki.json';
 import { eventEnd, textEvents, type Json3 } from './json3';
-import { isSameLanguage, languageTag, languageTags } from './language';
-import { hasWordTiming, mergeTracks } from './merge';
+import { isSameLanguage, languageTag, lineTags, planLines, showsOnlyPicked } from './language';
+import { hasWordTiming, mergeTracks, type CaptionLine, type MergeOptions } from './merge';
 import { cleanText, createRevealer } from './text';
 
 const asrDe = fixture.asrDe as Json3;
 const asrEn = fixture.asrEn as Json3;
 const manDe = fixture.manDe as Json3;
 const manEn = fixture.manEn as Json3;
-const options = { sourceTag: 'DE', targetTag: 'EN', targetLocale: 'en' };
+const options: MergeOptions = {};
+/** The original, then YouTube's English translation of it: the order most tests below read. */
+const manLines: CaptionLine[] = [{ tag: 'DE' }, { tag: 'EN', locale: 'en', translation: manEn }];
+const asrLines: CaptionLine[] = [{ tag: 'DE' }, { tag: 'EN', locale: 'en', translation: asrEn }];
 
 /** The caption text the player would show at `ms`. */
 function shownAt(track: Json3, ms: number): string | undefined {
@@ -82,15 +85,57 @@ describe('language', () => {
   it('builds the line tags', () => {
     expect(languageTag('de')).toBe('DE');
     expect(languageTag('iw')).toBe('HE');
-    expect(languageTags('de', 'en')).toEqual({ source: 'DE', target: 'EN' });
-    expect(languageTags('iw', 'en')).toEqual({ source: 'HE', target: 'EN' });
-    expect(languageTags('pt-BR', 'en')).toEqual({ source: 'PT', target: 'EN' });
-    expect(languageTags('zh-Hans', 'zh-Hant')).toEqual({ source: 'ZH-HANS', target: 'ZH-HANT' });
+    expect(lineTags(['en', 'de'])).toEqual(['EN', 'DE']);
+    expect(lineTags(['en', 'iw'])).toEqual(['EN', 'HE']);
+    expect(lineTags(['en', 'pt-BR'])).toEqual(['EN', 'PT']);
+    expect(lineTags(['zh-Hans', 'en', 'zh-Hant'])).toEqual(['ZH-HANS', 'EN', 'ZH-HANT']);
+  });
+});
+
+describe('planLines', () => {
+  /** The lines for a video in `source` whose CC menu shows `picked`. */
+  const plan = (source: string, picked: string, outputs: string[], showPicked: boolean) =>
+    planLines(source, picked, outputs, showPicked).map((line) => `${line.tag}${line.original ? ' (original)' : ''}`);
+
+  it("shows the output languages in order, then the CC menu's", () => {
+    expect(plan('de', 'de', ['en', 'fr'], true)).toEqual(['EN', 'FR', 'DE (original)']);
+    expect(plan('de', 'de', ['en'], true)).toEqual(['EN', 'DE (original)']);
+  });
+
+  it("shows an auto-translation picked in the CC menu instead of the video's language", () => {
+    expect(plan('de', 'ja', ['en'], true)).toEqual(['EN', 'JA']);
+    expect(plan('de', 'ja', ['de'], true)).toEqual(['DE (original)', 'JA']);
+    expect(plan('de', 'ja', ['ja', 'en'], true)).toEqual(['JA', 'EN']);
+  });
+
+  it("uses the video's own captions where it is one of the output languages", () => {
+    expect(plan('de', 'de', ['en', 'de'], true)).toEqual(['EN', 'DE (original)']);
+    expect(plan('de', 'de', ['de', 'en'], false)).toEqual(['DE (original)', 'EN']);
+    expect(plan('en', 'en', ['en-GB'], true)).toEqual(['EN (original)']);
+  });
+
+  it("leaves the CC menu's language out when asked to", () => {
+    expect(plan('de', 'de', ['en', 'fr'], false)).toEqual(['EN', 'FR']);
+    expect(plan('de', 'ja', ['en'], false)).toEqual(['EN']);
+  });
+
+  it('shows each language once', () => {
+    expect(plan('de', 'de', ['en', 'en-GB', 'fr'], true)).toEqual(['EN', 'FR', 'DE (original)']);
+  });
+});
+
+describe('showsOnlyPicked', () => {
+  it("is true when the lines are just what YouTube's CC menu shows", () => {
+    expect(showsOnlyPicked([], 'de')).toBe(true);
+    expect(showsOnlyPicked([{ code: 'de' }], 'de')).toBe(true);
+    expect(showsOnlyPicked([{ code: 'ja' }], 'ja')).toBe(true);
+    expect(showsOnlyPicked([{ code: 'de' }], 'ja')).toBe(false);
+    expect(showsOnlyPicked([{ code: 'en' }, { code: 'de' }], 'de')).toBe(false);
   });
 });
 
 describe('mergeTracks: uploaded captions', () => {
-  const merged = mergeTracks(manDe, manEn, options);
+  const merged = mergeTracks(manDe, manLines, options);
 
   it('is detected as captions without word timing', () => {
     expect(hasWordTiming(manDe)).toBe(false);
@@ -115,7 +160,7 @@ describe('mergeTracks: uploaded captions', () => {
 });
 
 describe('mergeTracks: auto-generated captions', () => {
-  const merged = mergeTracks(asrDe, asrEn, options);
+  const merged = mergeTracks(asrDe, asrLines, options);
 
   it('is detected as word-timed', () => {
     expect(hasWordTiming(asrDe)).toBe(true);
@@ -178,7 +223,7 @@ describe('mergeTracks: auto-generated captions', () => {
 
 describe('mergeTracks: line prefix', () => {
   it('starts each line with a dash instead of the language', () => {
-    const uploaded = mergeTracks(manDe, manEn, { ...options, prefix: 'dash' });
+    const uploaded = mergeTracks(manDe, manLines, { ...options, prefix: 'dash' });
     expect(uploaded.events[0]?.segs).toEqual([
       {
         utf8:
@@ -186,24 +231,24 @@ describe('mergeTracks: line prefix', () => {
           '- The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
       },
     ]);
-    const auto = mergeTracks(asrDe, asrEn, { ...options, prefix: 'dash' });
+    const auto = mergeTracks(asrDe, asrLines, { ...options, prefix: 'dash' });
     expect(shownAt(auto, 7600)).toBe('- dran oder hole ihn dir direkt im Shop.\n- tuned or get it directly from the shop.');
   });
 
   it('can show the lines without a prefix', () => {
-    const uploaded = mergeTracks(manDe, manEn, { ...options, prefix: 'none' });
+    const uploaded = mergeTracks(manDe, manLines, { ...options, prefix: 'none' });
     expect(shownAt(uploaded, 120)).toBe(
       'Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.\n' +
         'The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
     );
-    const auto = mergeTracks(asrDe, asrEn, { ...options, prefix: 'none' });
+    const auto = mergeTracks(asrDe, asrLines, { ...options, prefix: 'none' });
     expect(shownAt(auto, 2600)).toBe('Human Era\nHuman Era');
   });
 });
 
 describe('mergeTracks: auto-generated captions shown whole', () => {
-  const streamed = mergeTracks(asrDe, asrEn, options);
-  const merged = mergeTracks(asrDe, asrEn, { ...options, streamWords: false });
+  const streamed = mergeTracks(asrDe, asrLines, options);
+  const merged = mergeTracks(asrDe, asrLines, { ...options, streamWords: false });
   const text = (event: { segs: { utf8?: string }[] }) => event.segs.map((seg) => seg.utf8).join('');
 
   it('shows each caption whole from its first word', () => {
@@ -238,7 +283,7 @@ describe('mergeTracks: auto-generated captions shown whole', () => {
   });
 
   it('leaves uploaded captions as they are', () => {
-    expect(mergeTracks(manDe, manEn, { ...options, streamWords: false })).toEqual(mergeTracks(manDe, manEn, options));
+    expect(mergeTracks(manDe, manLines, { ...options, streamWords: false })).toEqual(mergeTracks(manDe, manLines, options));
   });
 });
 
@@ -246,19 +291,19 @@ describe('mergeTracks: caption box position', () => {
   /** What the captions say and when, without where they go. */
   const content = (track: Json3) => track.events.map(({ tStartMs, dDurationMs, segs }) => ({ tStartMs, dDurationMs, segs }));
   const placed = (position: BoxPosition) => {
-    const merged = mergeTracks(manDe, manEn, { ...options, position });
+    const merged = mergeTracks(manDe, manLines, { ...options, position });
     return [merged.wpWinPositions?.[1], merged.wsWinStyles?.[1]];
   };
 
   it('leaves captions where YouTube puts them at bottom centre, the default', () => {
-    expect(mergeTracks(manDe, manEn, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(manDe, manEn, options));
-    expect(mergeTracks(asrDe, asrEn, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(asrDe, asrEn, options));
+    expect(mergeTracks(manDe, manLines, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(manDe, manLines, options));
+    expect(mergeTracks(asrDe, asrLines, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(asrDe, asrLines, options));
   });
 
   it('moves every uploaded caption to the chosen spot, changing nothing else', () => {
-    const merged = mergeTracks(manDe, manEn, { ...options, position: 'top-center' });
+    const merged = mergeTracks(manDe, manLines, { ...options, position: 'top-center' });
     expect(merged.events.every((e) => e.wpWinPosId === 1 && e.wsWinStyleId === 1)).toBe(true);
-    expect(content(merged)).toEqual(content(mergeTracks(manDe, manEn, options)));
+    expect(content(merged)).toEqual(content(mergeTracks(manDe, manLines, options)));
   });
 
   it('anchors the box at that corner or edge, its text lined up with that side', () => {
@@ -270,12 +315,56 @@ describe('mergeTracks: caption box position', () => {
   });
 
   it('keeps auto-captions in the middle column growing to the right, as YouTube does', () => {
-    const top = mergeTracks(asrDe, asrEn, { ...options, position: 'top-center' });
+    const top = mergeTracks(asrDe, asrLines, { ...options, position: 'top-center' });
     expect(top.wpWinPositions?.[1]).toEqual({ apPoint: 0, ahHorPos: 20, avVerPos: 0 });
     expect(top.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
-    const corner = mergeTracks(asrDe, asrEn, { ...options, position: 'bottom-right' });
+    const corner = mergeTracks(asrDe, asrLines, { ...options, position: 'bottom-right' });
     expect(corner.wpWinPositions?.[1]).toEqual({ apPoint: 8, ahHorPos: 100, avVerPos: 100 });
     expect(corner.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 1 });
-    expect(content(corner)).toEqual(content(mergeTracks(asrDe, asrEn, options)));
+    expect(content(corner)).toEqual(content(mergeTracks(asrDe, asrLines, options)));
+  });
+});
+
+describe('mergeTracks: several languages', () => {
+  const english: CaptionLine = { tag: 'EN', locale: 'en', translation: manEn };
+  const englishAuto: CaptionLine = { tag: 'EN', locale: 'en', translation: asrEn };
+  // A second translation: the English one again, under another tag.
+  const otherAuto: CaptionLine = { tag: 'XX', locale: 'en', translation: asrEn };
+
+  it('shows the lines in the order given', () => {
+    const merged = mergeTracks(manDe, [english, { tag: 'DE' }]);
+    expect(shownAt(merged, 120)).toBe(
+      '[EN] The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.\n' +
+        '[DE] Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.',
+    );
+  });
+
+  it('streams every translation at the pace of the original', () => {
+    const merged = mergeTracks(asrDe, [englishAuto, otherAuto, { tag: 'DE' }]);
+    expect(shownAt(merged, 2600)).toBe('[EN] Human Era\n[XX] Human Era\n[DE] Human Era');
+    expect(shownAt(merged, 7600)).toBe(
+      '[EN] tuned or get it directly from the shop.\n' +
+        '[XX] tuned or get it directly from the shop.\n' +
+        '[DE] dran oder hole ihn dir direkt im Shop.',
+    );
+  });
+
+  it('can leave the original out', () => {
+    expect(shownAt(mergeTracks(manDe, [english]), 120)).toBe(
+      '[EN] The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
+    );
+    const auto = mergeTracks(asrDe, [englishAuto]);
+    expect(shownAt(auto, 2600)).toBe('[EN] Human Era');
+    expect(shownAt(auto, 7600)).toBe('[EN] tuned or get it directly from the shop.');
+    const captions = textEvents(auto);
+    captions.forEach((event, i) => {
+      const previous = captions[i - 1];
+      if (previous) {
+        expect(event.tStartMs).toBeGreaterThanOrEqual(eventEnd(previous));
+        // A word that changes nothing on screen doesn't start a new caption.
+        if (event.tStartMs === eventEnd(previous)) expect(event.segs).not.toEqual(previous.segs);
+      }
+      expect(event.segs[0]?.utf8).not.toContain('[DE]');
+    });
   });
 });

@@ -9,15 +9,19 @@ import {
 } from './json3';
 import { cleanText, createRevealer, joinText } from './text';
 
+/** One line of the merged captions. */
+export interface CaptionLine {
+  /** What goes in the line's prefix, e.g. "EN". */
+  tag: string;
+  /** YouTube's translation of the original into this line's language; none for the line showing the original. */
+  translation?: Json3;
+  /** The translation's language code, used to split it into words. */
+  locale?: string;
+}
+
 export interface MergeOptions {
-  /** Tag for the original language, e.g. "DE". */
-  sourceTag: string;
-  /** Tag for the translation, e.g. "EN". */
-  targetTag: string;
   /** What goes in front of each line: the tags (the default), a dash or nothing. */
   prefix?: PrefixStyle;
-  /** Language code of the translation, used to split it into words. */
-  targetLocale?: string;
   /**
    * Auto-generated captions: show each line word by word as it is spoken
    * (the default), or whole from its first word on.
@@ -44,14 +48,13 @@ const MAX_JOINED_LINES = 3;
 const WINDOW_ID = 1;
 
 /**
- * Combines the original track and YouTube's translation of it into one track
- * whose captions read "[DE] original" / "[EN] translation" (or "- original" /
- * "- translation", or the two lines alone, depending on `options.prefix`).
+ * Combines the original track and YouTube's translations of it into one track
+ * whose captions show `lines` in order, e.g. "[EN] translation" / "[DE]
+ * original" (or with a dash in front of each line, or nothing, depending on
+ * `options.prefix`).
  */
-export function mergeTracks(original: Json3, translated: Json3, options: MergeOptions): Json3 {
-  return hasWordTiming(original)
-    ? mergeWordTimed(original, translated, options)
-    : mergeCaptions(original, translated, options);
+export function mergeTracks(original: Json3, lines: readonly CaptionLine[], options: MergeOptions = {}): Json3 {
+  return hasWordTiming(original) ? mergeWordTimed(original, lines, options) : mergeCaptions(original, lines, options);
 }
 
 /** Auto-generated tracks time every word; uploaded ones show whole captions. */
@@ -66,11 +69,12 @@ function linePrefix(prefix: PrefixStyle | undefined, tag: string): string {
   return `[${tag}] `;
 }
 
-export function formatDual(options: MergeOptions, original: string, translation: string): string {
-  const lines: string[] = [];
-  if (original) lines.push(linePrefix(options.prefix, options.sourceTag) + original);
-  if (translation) lines.push(linePrefix(options.prefix, options.targetTag) + translation);
-  return lines.join('\n');
+/** A caption's text: one line per language that has something to show, in order. */
+function formatLines(prefix: PrefixStyle | undefined, lines: readonly CaptionLine[], texts: readonly string[]): string {
+  return lines
+    .map((line, i) => (texts[i] ? linePrefix(prefix, line.tag) + texts[i] : ''))
+    .filter(Boolean)
+    .join('\n');
 }
 
 interface Placement {
@@ -108,6 +112,8 @@ function placementAt(spot: BoxPosition, wordTimed: boolean): Placement {
     style: { juJustifCode: column.juJustifCode },
   };
 }
+
+
 
 interface Span {
   start: number;
@@ -153,7 +159,7 @@ function groupBySpan<T extends Span>(spans: readonly Span[], items: readonly T[]
 }
 
 // ---------------------------------------------------------------------------
-// Uploaded captions: each caption gets the translation shown at the same time.
+// Uploaded captions: each caption gets the translations shown at the same time.
 
 interface Cue extends Span {
   text: string;
@@ -172,23 +178,30 @@ function toCues(track: Json3): Cue[] {
     .sort((a, b) => a.start - b.start);
 }
 
-function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions): Json3 {
+function mergeCaptions(original: Json3, lines: readonly CaptionLine[], options: MergeOptions): Json3 {
   const cues = toCues(original);
-  const translations = groupBySpan(cues, toCues(translated));
+  // Per line, the translated cues that go with each original cue.
+  const translations = lines.map((line) => (line.translation ? groupBySpan(cues, toCues(line.translation)) : null));
   // Roll-up tracks without word timing keep earlier lines on screen; shown as
   // pop-on captions they would pile up, so each one ends when the next begins.
   const rollUp = original.events.some((event) => event.aAppend);
   const spot = options.position ?? DEFAULT_BOX_POSITION;
   const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot, false);
 
-  const events = cues.map((cue, i): Json3Event => {
+  const events: Json3Event[] = [];
+  cues.forEach((cue, i) => {
     const next = cues[i + 1];
     const end = rollUp && next ? Math.min(cue.end, next.start) : cue.end;
-    const translation = joinText((translations[i] ?? []).map((t) => t.text), options.targetLocale);
+    const texts = lines.map((line, l) => {
+      const groups = translations[l];
+      return groups ? joinText((groups[i] ?? []).map((t) => t.text), line.locale) : cue.text;
+    });
+    const text = formatLines(options.prefix, lines, texts);
+    if (!text) return; // the original isn't shown, and nothing was translated here
     const event: Json3Event = {
       tStartMs: cue.start,
       dDurationMs: Math.max(0, end - cue.start),
-      segs: [{ utf8: formatDual(options, cue.text, translation) }],
+      segs: [{ utf8: text }],
     };
     if (moved) {
       event.wpWinPosId = 1;
@@ -198,7 +211,7 @@ function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions
       if (cue.event.wpWinPosId !== undefined) event.wpWinPosId = cue.event.wpWinPosId;
       if (cue.event.wsWinStyleId !== undefined) event.wsWinStyleId = cue.event.wsWinStyleId;
     }
-    return event;
+    events.push(event);
   });
 
   if (moved) {
@@ -221,9 +234,9 @@ function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions
 
 // ---------------------------------------------------------------------------
 // Auto-generated captions: every word has its own time. The original line
-// grows word by word as it is spoken; the translation has no real per-word
-// timing, so it grows at the same pace and both finish together. With
-// `streamWords` off, each pair appears whole when its first word is spoken.
+// grows word by word as it is spoken; the translations have no real per-word
+// timing, so they grow at the same pace and all lines finish together. With
+// `streamWords` off, each caption appears whole when its first word is spoken.
 
 interface Word {
   /** The seg text as YouTube sends it, including its leading space. */
@@ -240,7 +253,8 @@ interface Phrase {
   /** Times at which new words appear, ascending; never empty. */
   times: number[];
   end: number;
-  translation: string;
+  /** Per caption line, its translation of the phrase: '' for the original's line, or where YouTube has none. */
+  translations: string[];
 }
 
 function toLines(track: Json3): Line[] {
@@ -268,55 +282,71 @@ function toLines(track: Json3): Line[] {
   return lines.sort((a, b) => a.start - b.start);
 }
 
-function toPhrase(lines: Pick<Line, 'words' | 'end'>[], translation: string): Phrase {
+function toPhrase(lines: Pick<Line, 'words' | 'end'>[], translations: string[]): Phrase {
   const words = lines.flatMap((line) => line.words).sort((a, b) => a.time - b.time);
   return {
     words,
     times: [...new Set(words.map((word) => word.time))],
     end: Math.max(...lines.map((line) => line.end)),
-    translation,
+    translations,
   };
 }
 
 /**
- * Groups original lines with their translation. YouTube translates line by
+ * Groups original lines with their translations. YouTube translates line by
  * line, keeping each line's start time, but now and then folds a line into
  * the following one: that line has no translation of its own, and its words
- * join the next line's.
+ * join the next line's. Every language is translated from the same lines, so
+ * the first translation decides where phrases end and the others follow it.
  */
-function buildPhrases(lines: Line[], translated: Json3, locale?: string): Phrase[] {
+function buildPhrases(lines: Line[], captionLines: readonly CaptionLine[]): Phrase[] {
   // Each line owns the time until the next line starts.
   const spans = lines.map((line, i) => ({ start: line.start, end: lines[i + 1]?.start ?? line.end }));
-  const translations = groupBySpan(spans, toCues(translated));
+  const cues = captionLines.map((line) => (line.translation ? groupBySpan(spans, toCues(line.translation)) : null));
+  const lead = cues.findIndex((groups) => groups !== null);
+  const translationsOf = (from: number, to: number) =>
+    captionLines.map((line, l) =>
+      joinText(
+        (cues[l] ?? []).slice(from, to).flatMap((group) => group.map((cue) => cue.text)),
+        line.locale,
+      ),
+    );
 
-  const phrases: Phrase[] = [];
-  let pending: Line[] = [];
-  lines.forEach((line, i) => {
-    pending.push(line);
-    const texts = (translations[i] ?? []).map((cue) => cue.text);
-    if (texts.length > 0) {
-      phrases.push(toPhrase(pending, joinText(texts, locale)));
-      pending = [];
-    } else if (pending.length >= MAX_JOINED_LINES) {
-      phrases.push(toPhrase(pending.splice(0, 1), ''));
+  // Which lines each phrase takes, as [from, to) ranges.
+  const ranges: [number, number][] = [];
+  let first = 0;
+  lines.forEach((_, i) => {
+    if ((cues[lead]?.[i]?.length ?? 0) > 0) {
+      ranges.push([first, i + 1]);
+      first = i + 1;
+    } else if (i + 1 - first >= MAX_JOINED_LINES) {
+      ranges.push([first, first + 1]);
+      first += 1;
     }
   });
 
   // Lines left over at the very end: YouTube can only have folded them into the previous line.
-  const last = phrases.at(-1);
-  if (pending.length > 0 && last?.translation) {
-    phrases[phrases.length - 1] = toPhrase([last, ...pending], last.translation);
+  const last = ranges.at(-1);
+  if (first < lines.length && last && translationsOf(last[0], last[1])[lead]) {
+    last[1] = lines.length;
   } else {
-    phrases.push(...pending.map((line) => toPhrase([line], '')));
+    for (let i = first; i < lines.length; i++) ranges.push([i, i + 1]);
   }
-  return phrases;
+  return ranges.map(([from, to]) => toPhrase(lines.slice(from, to), translationsOf(from, to)));
 }
 
-function mergeWordTimed(original: Json3, translated: Json3, options: MergeOptions): Json3 {
+function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options: MergeOptions): Json3 {
   const stream = options.streamWords ?? true;
   // A line shown whole has been readable from the start, so the next one can follow at once.
   const minFull = stream ? (options.minFullLineMs ?? DEFAULT_MIN_FULL_LINE_MS) : 0;
-  const phrases = buildPhrases(toLines(original), translated, options.targetLocale);
+  const phrases = buildPhrases(toLines(original), lines);
+  /** The caption text: the original as far as `shown`, each translation as far as `reveal` gives it. */
+  const captionText = (shown: string, reveal: (l: number) => string) =>
+    formatLines(
+      options.prefix,
+      lines,
+      lines.map((line, l) => (line.translation ? reveal(l) : shown)),
+    );
 
   // When a phrase first appears: with its first word, unless the previous
   // phrase only just became complete; then it waits and shows the words
@@ -337,18 +367,14 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
 
     const fullOriginal = cleanText(phrase.words.map((word) => word.raw).join(''));
     if (!stream) {
-      if (end > start) {
-        events.push({
-          tStartMs: start,
-          dDurationMs: end - start,
-          wWinId: WINDOW_ID,
-          segs: [{ utf8: formatDual(options, fullOriginal, phrase.translation) }],
-        });
+      const text = captionText(fullOriginal, (l) => phrase.translations[l] ?? '');
+      if (end > start && text) {
+        events.push({ tStartMs: start, dDurationMs: end - start, wWinId: WINDOW_ID, segs: [{ utf8: text }] });
       }
       return;
     }
 
-    const reveal = createRevealer(phrase.translation, options.targetLocale);
+    const reveals = lines.map((line, l) => createRevealer(phrase.translations[l] ?? '', line.locale));
     const stepTimes = [start, ...phrase.times.filter((time) => time > start)];
 
     stepTimes.forEach((time, s) => {
@@ -361,12 +387,15 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
           .join(''),
       );
       const fraction = fullOriginal ? shown.length / fullOriginal.length : 1;
-      events.push({
-        tStartMs: time,
-        dDurationMs: stepEnd - time,
-        wWinId: WINDOW_ID,
-        segs: [{ utf8: formatDual(options, shown, phrase.translation ? reveal(fraction) : '') }],
-      });
+      const text = captionText(shown, (l) => (phrase.translations[l] ? reveals[l]!(fraction) : ''));
+      if (!text) return;
+      // Without the original on screen, a word can pass without changing what's shown.
+      const previous = events.at(-1);
+      if (previous && previous.segs?.[0]?.utf8 === text && eventEnd(previous) === time) {
+        previous.dDurationMs = stepEnd - previous.tStartMs;
+        return;
+      }
+      events.push({ tStartMs: time, dDurationMs: stepEnd - time, wWinId: WINDOW_ID, segs: [{ utf8: text }] });
     });
   });
   events.sort((a, b) => a.tStartMs - b.tStartMs);

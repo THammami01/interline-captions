@@ -394,6 +394,69 @@ button {
   pointer-events: none;
 }
 
+/* Caption languages: number, select, remove button. */
+.languages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.language-row .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.language-number {
+  flex: none;
+  width: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.remove-language {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+}
+
+.remove-language:hover {
+  color: var(--text);
+}
+
+.add-language {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  height: 28px;
+  margin-left: 20px; /* lines up with the selects */
+  padding: 0 1px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.add-language:hover:not(:disabled) {
+  color: var(--blue-hover);
+}
+
+.add-language:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
 .toggle-row {
   display: flex;
   align-items: center;

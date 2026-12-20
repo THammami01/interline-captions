@@ -1,3 +1,6 @@
+/** How many caption languages can be picked, each a line of its own. */
+export const MAX_OUTPUT_LANGUAGES = 5;
+
 /** What goes in front of each caption line: its language ("[DE] "), a dash ("- ") or nothing. */
 export type PrefixStyle = 'tag' | 'dash' | 'none';
 export const PREFIX_STYLES: readonly PrefixStyle[] = ['tag', 'dash', 'none'];

@@ -1,13 +1,15 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { isOpenSignIn } from '@/lib/messages';
-import { signInRequested } from '@/lib/storage';
+import { migrateStorage, signInRequested } from '@/lib/storage';
 
 /** A double click on the button asks twice; the second ask would find the popup open already. */
 const REPEAT_WINDOW_MS = 1000;
 
 // Opens the popup at the sign-in form when the button on a video is clicked.
 export default defineBackground(() => {
+  browser.runtime.onInstalled.addListener(() => void migrateStorage());
+
   let lastAsked = 0;
   browser.runtime.onMessage.addListener((message: unknown, sender) => {
     if (sender.id !== browser.runtime.id || !isOpenSignIn(message)) return;

@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGE } from './bridge';
+import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGES } from './bridge';
 import { DEFAULT_BOX_POSITION, DEFAULT_PREFIX_STYLE, type BoxPosition, type PrefixStyle } from './settings';
 
 export interface StoredItem<T> {
@@ -84,8 +84,14 @@ export async function resetItems(items: readonly StoredItem<unknown>[]): Promise
 /** Whether Interline is on. Off, YouTube's captions show unchanged and videos get no sign-in button. */
 export const enabled = defineItem<boolean>('enabled', DEFAULT_CAPTION_SETTINGS.enabled);
 
-/** Which language the second caption line is in. */
-export const outputLanguage = defineItem('outputLanguage', DEFAULT_OUTPUT_LANGUAGE);
+/** The caption languages, in the order their lines show. */
+export const outputLanguages = defineItem<readonly string[]>('outputLanguages', DEFAULT_OUTPUT_LANGUAGES);
+
+/**
+ * Whether the language YouTube's CC menu shows (the video's own, or one picked
+ * under Auto-translate) gets a line too, last, when it isn't one of the caption languages.
+ */
+export const showCcLanguage = defineItem<boolean>('showCcLanguage', DEFAULT_CAPTION_SETTINGS.showCcLanguage);
 
 /** What goes in front of each caption line. */
 export const prefixStyle = defineItem<PrefixStyle>('prefixStyle', DEFAULT_PREFIX_STYLE);
@@ -118,3 +124,19 @@ export const pendingSignIn = defineItem<PendingSignIn | null>('pendingSignIn', n
 
 /** Set when the sign-in button on a video opened the popup, so it starts at the sign-in form. */
 export const signInRequested = defineItem<boolean>('signInRequested', false, 'session');
+
+/** Earlier versions kept a single caption language, under this key. */
+const LEGACY_OUTPUT_LANGUAGE = 'outputLanguage';
+
+/** Moves what earlier versions stored to where this one reads it. Run when the extension is updated. */
+export async function migrateStorage(): Promise<void> {
+  const area = browser?.storage?.local;
+  if (!area) return;
+  const stored = await area.get([LEGACY_OUTPUT_LANGUAGE, outputLanguages.key]);
+  const legacy = stored[LEGACY_OUTPUT_LANGUAGE];
+  if (legacy === undefined) return;
+  if (typeof legacy === 'string' && legacy && stored[outputLanguages.key] === undefined) {
+    await area.set({ [outputLanguages.key]: [legacy] });
+  }
+  await area.remove(LEGACY_OUTPUT_LANGUAGE);
+}

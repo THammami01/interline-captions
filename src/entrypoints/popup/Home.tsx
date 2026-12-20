@@ -35,7 +35,7 @@ export function Home({ account, version, enabled, onEnabledChange, onSignIn, onS
             </div>
             <p>
               {enabled
-                ? 'Turn on captions (CC) in any YouTube video to see them in two languages.'
+                ? 'Turn on captions (CC) in any YouTube video to see them in your chosen languages.'
                 : 'YouTube shows its own captions until you turn this back on.'}
             </p>
           </section>
@@ -45,7 +45,7 @@ export function Home({ account, version, enabled, onEnabledChange, onSignIn, onS
           <div className="intro">
             <PlayIcon />
             <p>
-              Dual-language captions
+              Multi-language captions
               <br />
               for any YouTube video.
             </p>

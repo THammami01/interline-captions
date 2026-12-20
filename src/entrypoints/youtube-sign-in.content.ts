@@ -4,8 +4,9 @@ import { OPEN_SIGN_IN, type OpenSignInMessage } from '@/lib/messages';
 import { createSignInButton, loadSignInButtonFont, placeSignInButton } from '@/lib/sign-in-button';
 import { account, enabled } from '@/lib/storage';
 
-// Shows "Sign in to translate" at the top right of the video while nobody is
-// signed in and Interline is on. Clicking it opens the popup at the sign-in form.
+// Shows "Sign in for multi-language captions" at the top right of the video
+// while nobody is signed in and Interline is on. Clicking it opens the popup at
+// the sign-in form.
 export default defineContentScript({
   matches: ['https://www.youtube.com/*'],
   async main(ctx) {

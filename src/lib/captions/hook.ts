@@ -6,15 +6,15 @@ import {
   type CaptionSettings,
 } from '../bridge';
 import { isJson3, type Json3 } from './json3';
-import { isSameLanguage, languageTags } from './language';
-import { mergeTracks } from './merge';
+import { planLines, showsOnlyPicked, type PlannedLine } from './language';
+import { mergeTracks, type CaptionLine } from './merge';
 
 /**
  * Runs inside YouTube's page. YouTube's player downloads captions with an
  * XMLHttpRequest to /api/timedtext. This hook answers that request itself:
- * it fetches the same track twice (as is, and translated by YouTube via
- * `tlang`), merges both into one track and hands that to the player, which
- * renders it in its own caption box like any other caption track.
+ * it fetches the same track as is and translated by YouTube (via `tlang`)
+ * into each caption language, merges them into one track and hands that to
+ * the player, which renders it in its own caption box like any other track.
  *
  * Reusing the player's own URL matters: it carries the signature (and, when
  * YouTube asks for one, the proof-of-origin token) a hand-built URL would lack.
@@ -24,14 +24,10 @@ const LOG_PREFIX = '[Interline]';
 /** How long a caption request waits for the bridge to report the settings. */
 const SETTINGS_WAIT_MS = 1500;
 const FETCH_TIMEOUT_MS = 10_000;
-const CACHE_SIZE = 16;
+/** Downloaded tracks kept: up to six per video (the original and five translations). */
+const CACHE_SIZE = 32;
 
 type Build = (url: URL) => Promise<string | null>;
-
-interface TrackPair {
-  original: Json3;
-  translated: Json3;
-}
 
 interface PlayerElement extends HTMLElement {
   getOption?(module: string, option: string): unknown;
@@ -99,8 +95,8 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
   // Captured before hookFetch replaces window.fetch, so these requests skip the hook.
   const fetchDirect = window.fetch.bind(window);
   // Downloads are kept rather than merged tracks, so a change of settings
-  // merges them again without downloading anything.
-  const downloads = new Map<string, Promise<TrackPair | null>>();
+  // merges them again without downloading anything twice.
+  const downloads = new Map<string, Promise<Json3 | null>>();
 
   async function fetchTrack(url: URL): Promise<Json3 | null> {
     const controller = new AbortController();
@@ -119,9 +115,16 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
     }
   }
 
-  async function fetchPair(originalUrl: URL, translatedUrl: URL): Promise<TrackPair | null> {
-    const [original, translated] = await Promise.all([fetchTrack(originalUrl), fetchTrack(translatedUrl)]);
-    return original && translated ? { original, translated } : null;
+  async function download(url: URL): Promise<Json3 | null> {
+    let pending = downloads.get(url.href);
+    if (!pending) {
+      pending = fetchTrack(url);
+      downloads.set(url.href, pending);
+      if (downloads.size > CACHE_SIZE) downloads.delete(downloads.keys().next().value!);
+    }
+    const track = await pending;
+    if (!track && downloads.get(url.href) === pending) downloads.delete(url.href); // try again next time
+    return track;
   }
 
   /** The merged track as JSON, or null to let the player's request through untouched. */
@@ -130,35 +133,43 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
       const settings = await getSettings();
       // Signed out, switched off, or the bridge never reported: YouTube's own captions.
       if (!settings.signedIn || !settings.enabled) return null;
+      // The video's track picked in the CC menu, and the language the menu
+      // shows it in: as is, or auto-translated by YouTube (`tlang`).
       const source = requestUrl.searchParams.get('lang') ?? '';
-      const target = settings.outputLanguage;
-      if (isSameLanguage(source, target)) return null;
+      const picked = requestUrl.searchParams.get('tlang') || source;
+      const plan = planLines(source, picked, settings.outputLanguages, settings.showCcLanguage);
+      // Only what the player asked for anyway: YouTube's own captions, as they are.
+      if (showsOnlyPicked(plan, picked)) return null;
 
       // The track the player asked for may itself be a YouTube auto-translation
       // (picked in the CC menu); the original is the same URL without `tlang`.
       const originalUrl = new URL(requestUrl.href);
       originalUrl.searchParams.delete('tlang');
-      const translatedUrl = new URL(originalUrl.href);
-      translatedUrl.searchParams.set('tlang', target);
+      const translatedUrl = (code: string) => {
+        const url = new URL(originalUrl.href);
+        url.searchParams.set('tlang', code);
+        return url;
+      };
 
-      const key = `${originalUrl.href}#${target}`;
-      let pending = downloads.get(key);
-      if (!pending) {
-        pending = fetchPair(originalUrl, translatedUrl);
-        downloads.set(key, pending);
-        if (downloads.size > CACHE_SIZE) downloads.delete(downloads.keys().next().value!);
-      }
-      const tracks = await pending;
-      if (!tracks) {
-        if (downloads.get(key) === pending) downloads.delete(key); // try again next time
-        return null;
-      }
+      const [original, ...translations] = await Promise.all([
+        download(originalUrl),
+        ...plan.map((line) => (line.original ? null : download(translatedUrl(line.code)))),
+      ]);
+      if (!original) return null;
 
-      const tags = languageTags(source, target);
-      const merged = mergeTracks(tracks.original, tracks.translated, {
-        sourceTag: tags.source,
-        targetTag: tags.target,
-        targetLocale: target,
+      // A translation YouTube didn't deliver leaves its line out; it is asked for again next time.
+      const shown: PlannedLine[] = [];
+      const lines: CaptionLine[] = [];
+      plan.forEach((line, i) => {
+        const translation = translations[i];
+        if (line.original) lines.push({ tag: line.tag });
+        else if (translation) lines.push({ tag: line.tag, translation, locale: line.code });
+        else return console.warn(LOG_PREFIX, `YouTube sent no ${line.code} translation; showing the other lines.`);
+        shown.push(line);
+      });
+      if (showsOnlyPicked(shown, picked)) return null;
+
+      const merged = mergeTracks(original, lines, {
         prefix: settings.prefix,
         streamWords: settings.streamWords,
         position: settings.position,

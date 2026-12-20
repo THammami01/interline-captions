@@ -1,27 +1,46 @@
-import { ChevronDown, Mail } from 'lucide-react';
+import { ChevronDown, Mail, Plus, X } from 'lucide-react';
 import { useState } from 'react';
-import { languageTag } from '@/lib/captions/language';
+import { isSameLanguage, languageTag } from '@/lib/captions/language';
 import { LANGUAGES } from '@/lib/languages';
-import type { BoxPosition, PrefixStyle } from '@/lib/settings';
-import { captionPosition, outputLanguage, prefixStyle, resetItems, streamWords } from '@/lib/storage';
+import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle } from '@/lib/settings';
+import {
+  captionPosition,
+  outputLanguages,
+  prefixStyle,
+  resetItems,
+  showCcLanguage,
+  streamWords,
+} from '@/lib/storage';
 import { BackHeader, ChoiceRow, PositionPicker, SectionLabel, SUPPORT_EMAIL, supportMailto, ToggleRow } from './ui';
 
 /** Everything the Settings screen shows, as stored. */
 export interface SettingsValues {
-  language: string;
+  languages: readonly string[];
+  showCc: boolean;
   prefix: PrefixStyle;
   stream: boolean;
   position: BoxPosition;
 }
 
 export async function loadSettings(): Promise<SettingsValues> {
-  const [language, prefix, stream, position] = await Promise.all([
-    outputLanguage.get(),
+  const [languages, showCc, prefix, stream, position] = await Promise.all([
+    outputLanguages.get(),
+    showCcLanguage.get(),
     prefixStyle.get(),
     streamWords.get(),
     captionPosition.get(),
   ]);
-  return { language, prefix, stream, position };
+  return { languages, showCc, prefix, stream, position };
+}
+
+/** One row per language, '' for a row with none picked; Language 2 always has a row. */
+function toRows(languages: readonly string[]): string[] {
+  return languages.length > 1 ? [...languages] : [languages[0] ?? outputLanguages.fallback[0] ?? 'en', ''];
+}
+
+/** The languages the rows add up to, in order. */
+function fromRows(rows: readonly string[]): string[] {
+  return rows.filter(Boolean);
 }
 
 interface SettingsProps {
@@ -30,15 +49,31 @@ interface SettingsProps {
 }
 
 export function Settings({ initial, onBack }: SettingsProps) {
-  const [language, setLanguage] = useState(initial.language);
+  const [rows, setRows] = useState(() => toRows(initial.languages));
+  const [showCc, setShowCc] = useState(initial.showCc);
   const [prefix, setPrefix] = useState(initial.prefix);
   const [stream, setStream] = useState(initial.stream);
   const [position, setPosition] = useState(initial.position);
 
   // Open YouTube tabs pick these up immediately.
-  function chooseLanguage(code: string) {
-    setLanguage(code);
-    void outputLanguage.set(code);
+  function changeRows(next: string[]) {
+    setRows(next);
+    // An empty row stores nothing, so adding one doesn't reload the captions.
+    if (fromRows(next).join() !== fromRows(rows).join()) void outputLanguages.set(fromRows(next));
+  }
+
+  function chooseLanguage(index: number, code: string) {
+    changeRows(rows.map((row, i) => (i === index ? code : row)));
+  }
+
+  function removeLanguage(index: number) {
+    // Language 2 keeps its row, emptied, when it's the last one.
+    changeRows(rows.length > 2 ? rows.filter((_, i) => i !== index) : rows.map((row, i) => (i === index ? '' : row)));
+  }
+
+  function chooseShowCc(on: boolean) {
+    setShowCc(on);
+    void showCcLanguage.set(on);
   }
 
   function choosePrefix(style: PrefixStyle) {
@@ -57,34 +92,91 @@ export function Settings({ initial, onBack }: SettingsProps) {
   }
 
   function resetAll() {
-    setLanguage(outputLanguage.fallback);
+    setRows(toRows(outputLanguages.fallback));
+    setShowCc(showCcLanguage.fallback);
     setPrefix(prefixStyle.fallback);
     setStream(streamWords.fallback);
     setPosition(captionPosition.fallback);
-    void resetItems([outputLanguage, prefixStyle, streamWords, captionPosition]);
+    void resetItems([outputLanguages, showCcLanguage, prefixStyle, streamWords, captionPosition]);
   }
+
+  const firstTag = languageTag(rows[0] ?? '');
+  const emptyRow = rows.indexOf('');
+  // Language 1 stays; an empty Language 2 with nothing after it has nothing to remove.
+  const removable = rows.map((code, index) => index > 0 && (code !== '' || rows.length > 2));
 
   return (
     <main className="screen settings">
       <BackHeader title="Settings" onBack={onBack} />
 
       <section className="section section-tight">
-        <SectionLabel>Output language</SectionLabel>
-        <label className="select">
-          <select value={language} aria-label="Output language" onChange={(event) => chooseLanguage(event.target.value)}>
-            {LANGUAGES.map(({ code, name }) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} />
-        </label>
+        <SectionLabel>Output languages</SectionLabel>
+        <ol className="languages">
+          {rows.map((code, index) => (
+            <li key={index} className="language-row">
+              <span className="language-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <label className="select">
+                <select
+                  value={code}
+                  aria-label={`Language ${index + 1}`}
+                  onChange={(event) => chooseLanguage(index, event.target.value)}
+                >
+                  {index > 0 && <option value="">None</option>}
+                  {LANGUAGES.map((language) => (
+                    <option
+                      key={language.code}
+                      value={language.code}
+                      // Each language gets one line: those picked in other rows can't be picked again.
+                      disabled={rows.some((row, i) => i !== index && row !== '' && isSameLanguage(row, language.code))}
+                    >
+                      {language.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={14} />
+              </label>
+              {removable[index] ? (
+                <button
+                  type="button"
+                  className="icon-button remove-language"
+                  aria-label={`Remove language ${index + 1}`}
+                  title="Remove"
+                  onClick={() => removeLanguage(index)}
+                >
+                  <X size={14} />
+                </button>
+              ) : (
+                // Keeps the selects lined up while another row has a remove button.
+                removable.some(Boolean) && <span className="remove-language" aria-hidden="true" />
+              )}
+            </li>
+          ))}
+        </ol>
+        {rows.length < MAX_OUTPUT_LANGUAGES && (
+          <button
+            type="button"
+            className="add-language"
+            disabled={emptyRow !== -1}
+            title={emptyRow !== -1 ? `Pick Language ${emptyRow + 1} first` : undefined}
+            onClick={() => changeRows([...rows, ''])}
+          >
+            <Plus size={14} />
+            Add language
+          </button>
+        )}
         <div>
+          <ToggleRow
+            label="Show YouTube's CC language"
+            info="Also shows the captions picked in YouTube's CC menu (the video's own language or an auto-translation) as the last line, unless that language is selected above."
+            checked={showCc}
+            onChange={chooseShowCc}
+          />
           <ChoiceRow
             label="Line prefix"
             choices={[
-              { value: 'tag', label: `[${languageTag(language)}]`, description: `Language code, like [${languageTag(language)}]` },
+              { value: 'tag', label: `[${firstTag}]`, description: `Language code, like [${firstTag}]` },
               { value: 'dash', label: '-', description: 'Dash' },
               { value: 'none', label: 'None', description: 'No prefix' },
             ]}
@@ -93,7 +185,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
           />
           <ToggleRow
             label="Stream words"
-            info="Auto-generated captions appear word by word as they're spoken. Off: each line appears whole."
+            info="Captions appear word by word as they're spoken. Off: each line appears whole. Has no effect either way when YouTube doesn't stream the video's captions word by word."
             checked={stream}
             onChange={chooseStream}
           />

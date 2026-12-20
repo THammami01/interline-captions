@@ -1,10 +1,11 @@
 /**
- * The "Sign in to translate" button on YouTube's player, shown while nobody is
- * signed in. It lives in a shadow root so YouTube's styles can't reach it, and
- * is built with DOM calls because YouTube's page enforces Trusted Types.
+ * The "Sign in for multi-language captions" button on YouTube's player, shown
+ * while nobody is signed in. It lives in a shadow root so YouTube's styles can't
+ * reach it, and is built with DOM calls because YouTube's page enforces Trusted
+ * Types.
  */
 
-export const SIGN_IN_BUTTON_TEXT = "Sign in to translate — it's free";
+export const SIGN_IN_BUTTON_TEXT = "Sign in for multi-language captions — it's free";
 
 /** The popup's font, under a name of its own so nothing on the page clashes with it. */
 const FONT_FAMILY = 'Interline Mono';

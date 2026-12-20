@@ -4,8 +4,9 @@ import {
   account,
   captionPosition,
   enabled,
-  outputLanguage,
+  outputLanguages,
   prefixStyle,
+  showCcLanguage,
   streamWords,
   type StoredItem,
 } from '@/lib/storage';
@@ -41,7 +42,8 @@ export default defineContentScript({
 
     await Promise.all([
       follow(enabled, (value) => (settings.enabled = value)),
-      follow(outputLanguage, (value) => (settings.outputLanguage = value)),
+      follow(outputLanguages, (value) => (settings.outputLanguages = value)),
+      follow(showCcLanguage, (value) => (settings.showCcLanguage = value)),
       follow(prefixStyle, (value) => (settings.prefix = value)),
       follow(streamWords, (value) => (settings.streamWords = value)),
       follow(captionPosition, (value) => (settings.position = value)),

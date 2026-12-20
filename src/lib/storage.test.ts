@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { account, captionPosition, outputLanguage, prefixStyle, resetItems, streamWords } from './storage';
+import {
+  account,
+  captionPosition,
+  migrateStorage,
+  outputLanguages,
+  prefixStyle,
+  resetItems,
+  showCcLanguage,
+  streamWords,
+} from './storage';
 
 describe('resetItems', () => {
   beforeEach(() => {
@@ -8,11 +17,11 @@ describe('resetItems', () => {
   });
 
   it('puts the items back to their defaults and leaves the rest alone', async () => {
-    await outputLanguage.set('fr');
+    await outputLanguages.set(['fr', 'de']);
     await captionPosition.set('top-left');
     await account.set({ email: 'alex@example.com' });
-    await resetItems([outputLanguage, captionPosition]);
-    expect(await outputLanguage.get()).toBe(outputLanguage.fallback);
+    await resetItems([outputLanguages, captionPosition]);
+    expect(await outputLanguages.get()).toEqual(['en']);
     expect(await captionPosition.get()).toBe('bottom-center');
     expect(await account.get()).toEqual({ email: 'alex@example.com' });
   });
@@ -20,9 +29,10 @@ describe('resetItems', () => {
   it('changes them in one write, so YouTube tabs reload their captions once', async () => {
     await prefixStyle.set('dash');
     await streamWords.set(false);
+    await showCcLanguage.set(false);
     let writes = 0;
     fakeBrowser.storage.onChanged.addListener(() => writes++);
-    await resetItems([outputLanguage, prefixStyle, streamWords, captionPosition]);
+    await resetItems([outputLanguages, showCcLanguage, prefixStyle, streamWords, captionPosition]);
     expect(writes).toBe(1);
   });
 
@@ -32,5 +42,33 @@ describe('resetItems', () => {
     streamWords.watch((value) => seen.push(value));
     await resetItems([streamWords]);
     expect(seen).toEqual([true]);
+  });
+});
+
+describe('migrateStorage', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+  });
+
+  it('turns the single output language of earlier versions into Language 1', async () => {
+    await fakeBrowser.storage.local.set({ outputLanguage: 'de' });
+    await migrateStorage();
+    expect(await outputLanguages.get()).toEqual(['de']);
+    expect(await fakeBrowser.storage.local.get('outputLanguage')).toEqual({});
+  });
+
+  it('keeps languages picked since', async () => {
+    await fakeBrowser.storage.local.set({ outputLanguage: 'de', outputLanguages: ['fr', 'es'] });
+    await migrateStorage();
+    expect(await outputLanguages.get()).toEqual(['fr', 'es']);
+    expect(await fakeBrowser.storage.local.get('outputLanguage')).toEqual({});
+  });
+
+  it('changes nothing when there is nothing to move', async () => {
+    let writes = 0;
+    fakeBrowser.storage.onChanged.addListener(() => writes++);
+    await migrateStorage();
+    expect(writes).toBe(0);
+    expect(await outputLanguages.get()).toEqual(['en']);
   });
 });
