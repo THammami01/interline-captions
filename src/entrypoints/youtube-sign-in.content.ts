@@ -18,10 +18,19 @@ export default defineContentScript({
 
     let signedIn = (await account.get()) !== null;
     let on = await enabled.get();
+    // YouTube changes the player's classes when its controls hide and come back:
+    // placing the button again right then keeps it clear of YouTube's top buttons.
+    const playerWatcher = new MutationObserver(() => update());
+    let watchedPlayer: Element | null = null;
     // YouTube changes pages without reloading, and builds its player some time
     // after the page loads; checking every second covers both.
     const update = () => {
       const player = on && !signedIn && location.pathname === '/watch' ? document.querySelector('#movie_player') : null;
+      if (player !== watchedPlayer) {
+        playerWatcher.disconnect();
+        if (player) playerWatcher.observe(player, { attributes: true, attributeFilter: ['class'] });
+        watchedPlayer = player;
+      }
       if (!player) {
         button.remove();
         return;
@@ -42,7 +51,10 @@ export default defineContentScript({
         update();
       }),
     );
-    ctx.onInvalidated(() => button.remove());
+    ctx.onInvalidated(() => {
+      playerWatcher.disconnect();
+      button.remove();
+    });
     ctx.addEventListener(document, 'yt-navigate-finish', update);
     ctx.setInterval(update, 1000);
     update();

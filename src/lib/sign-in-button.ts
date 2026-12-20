@@ -22,8 +22,10 @@ const STYLE = `
   position: absolute;
   top: 12px;
   right: ${EDGE_GAP_PX}px;
-  /* With YouTube's own top controls: above the video and captions, below its menus. */
-  z-index: 58;
+  /* Above the video, the captions and YouTube's overlays (59), whose top row
+     spans the player's width and would take the button's clicks; below its
+     menus and panels (73 and up). */
+  z-index: 60;
   /* Only the button takes clicks, and only while it shows. */
   pointer-events: none;
 }
@@ -108,6 +110,9 @@ export function createSignInButton(onClick: () => void): HTMLElement {
  */
 export function placeSignInButton(host: HTMLElement, player: Element): void {
   if (host.parentElement !== player) player.append(host);
+  // YouTube hides its top buttons along with its other controls, and the button
+  // fades out with them: leave it where it is, or it would come back over them.
+  if (player.classList.contains('ytp-autohide')) return;
   const taken = topButtonsWidth(player);
   const right = taken > 0 ? `${taken + EDGE_GAP_PX}px` : '';
   if (host.style.right !== right) host.style.right = right;
