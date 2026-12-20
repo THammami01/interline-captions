@@ -8,6 +8,7 @@ describe('parseCaptionSettings', () => {
       outputLanguages: ['fr', 'de'],
       showCcLanguage: false,
       prefix: 'dash',
+      direction: 'rtl',
       streamWords: false,
       position: 'top-left',
       signedIn: true,
@@ -20,6 +21,7 @@ describe('parseCaptionSettings', () => {
     expect(parseCaptionSettings('{"outputLanguages":"fr","streamWords":"no"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"outputLanguages":[7,""],"showCcLanguage":1}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"position":"middle"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
+    expect(parseCaptionSettings('{"direction":"up"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"enabled":"off"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{}')).toEqual(DEFAULT_CAPTION_SETTINGS);
   });

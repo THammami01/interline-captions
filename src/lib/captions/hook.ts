@@ -171,6 +171,7 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
 
       const merged = mergeTracks(original, lines, {
         prefix: settings.prefix,
+        direction: settings.direction,
         streamWords: settings.streamWords,
         position: settings.position,
       });

@@ -368,3 +368,42 @@ describe('mergeTracks: several languages', () => {
     });
   });
 });
+
+describe('mergeTracks: text direction', () => {
+  const RLI = '\u2067';
+  const LRI = '\u2066';
+  const PDI = '\u2069';
+  /** When the captions show and what they say, without the direction marks. */
+  const unmarked = (track: Json3) =>
+    track.events.map(({ tStartMs, dDurationMs, segs }) => ({
+      tStartMs,
+      dDurationMs,
+      text: segs?.map((seg) => seg.utf8 ?? '').join('').replace(/[\u2066\u2067\u2069]/g, ''),
+    }));
+
+  it('leaves the direction to YouTube by default', () => {
+    expect(mergeTracks(manDe, manLines, { direction: 'default' })).toEqual(mergeTracks(manDe, manLines, options));
+    expect(mergeTracks(asrDe, asrLines, { direction: 'default' })).toEqual(mergeTracks(asrDe, asrLines, options));
+  });
+
+  it('marks every line to read right to left, or left to right, changing nothing else', () => {
+    const rtl = mergeTracks(manDe, manLines, { direction: 'rtl' });
+    expect(shownAt(rtl, 120)).toBe(
+      `${RLI}[DE] Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.${PDI}\n` +
+        `${RLI}[EN] The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.${PDI}`,
+    );
+    expect(unmarked(rtl)).toEqual(unmarked(mergeTracks(manDe, manLines, options)));
+    const ltr = mergeTracks(asrDe, asrLines, { direction: 'ltr' });
+    expect(shownAt(ltr, 2600)).toBe(`${LRI}[DE] Human Era${PDI}\n${LRI}[EN] Human Era${PDI}`);
+    expect(unmarked(ltr)).toEqual(unmarked(mergeTracks(asrDe, asrLines, options)));
+  });
+
+  it('anchors right-to-left auto-captions in the middle by their right edge, so lines grow to the left', () => {
+    const rtl = mergeTracks(asrDe, asrLines, { direction: 'rtl' });
+    expect(rtl.wpWinPositions?.[1]).toEqual({ apPoint: 8, ahHorPos: 80, avVerPos: 100 });
+    expect(rtl.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 1 });
+    const ltr = mergeTracks(asrDe, asrLines, { direction: 'ltr' });
+    expect(ltr.wpWinPositions?.[1]).toEqual({ apPoint: 6, ahHorPos: 20, avVerPos: 100 });
+    expect(ltr.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+  });
+});

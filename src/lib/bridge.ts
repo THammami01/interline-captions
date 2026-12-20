@@ -2,10 +2,13 @@ import {
   BOX_POSITIONS,
   DEFAULT_BOX_POSITION,
   DEFAULT_PREFIX_STYLE,
+  DEFAULT_TEXT_DIRECTION,
   MAX_OUTPUT_LANGUAGES,
   PREFIX_STYLES,
+  TEXT_DIRECTIONS,
   type BoxPosition,
   type PrefixStyle,
+  type TextDirection,
 } from './settings';
 
 /**
@@ -29,6 +32,7 @@ export interface CaptionSettings {
    */
   showCcLanguage: boolean;
   prefix: PrefixStyle;
+  direction: TextDirection;
   /** Auto-generated captions: word by word as they are spoken, or each line whole. */
   streamWords: boolean;
   position: BoxPosition;
@@ -41,6 +45,7 @@ export const DEFAULT_CAPTION_SETTINGS: CaptionSettings = {
   outputLanguages: DEFAULT_OUTPUT_LANGUAGES,
   showCcLanguage: true,
   prefix: DEFAULT_PREFIX_STYLE,
+  direction: DEFAULT_TEXT_DIRECTION,
   streamWords: true,
   position: DEFAULT_BOX_POSITION,
   signedIn: false,
@@ -60,13 +65,14 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { enabled, outputLanguages, showCcLanguage, prefix, streamWords, position, signedIn } =
+  const { enabled, outputLanguages, showCcLanguage, prefix, direction, streamWords, position, signedIn } =
     value as Record<string, unknown>;
   return {
     enabled: typeof enabled === 'boolean' ? enabled : DEFAULT_CAPTION_SETTINGS.enabled,
     outputLanguages: cleanLanguages(outputLanguages),
     showCcLanguage: typeof showCcLanguage === 'boolean' ? showCcLanguage : DEFAULT_CAPTION_SETTINGS.showCcLanguage,
     prefix: PREFIX_STYLES.find((style) => style === prefix) ?? DEFAULT_CAPTION_SETTINGS.prefix,
+    direction: TEXT_DIRECTIONS.find((value) => value === direction) ?? DEFAULT_CAPTION_SETTINGS.direction,
     streamWords: typeof streamWords === 'boolean' ? streamWords : DEFAULT_CAPTION_SETTINGS.streamWords,
     position: BOX_POSITIONS.find((spot) => spot === position) ?? DEFAULT_CAPTION_SETTINGS.position,
     signedIn: signedIn === true,

@@ -57,17 +57,24 @@ interface ToggleRowProps {
   onChange: (checked: boolean) => void;
 }
 
+/** A setting's name, with an (i) that shows `info` when there is some. */
+function RowLabel({ label, info }: { label: string; info?: string }) {
+  return (
+    <span className="toggle-label">
+      {label}
+      {info && (
+        <span className="info" title={info} aria-label={info}>
+          <Info size={15} fill="currentColor" stroke="#fff" strokeWidth={2.5} />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function ToggleRow({ label, info, checked, onChange }: ToggleRowProps) {
   return (
     <div className="toggle-row">
-      <span className="toggle-label">
-        {label}
-        {info && (
-          <span className="info" title={info} aria-label={info}>
-            <Info size={15} fill="currentColor" stroke="#fff" strokeWidth={2.5} />
-          </span>
-        )}
-      </span>
+      <RowLabel label={label} info={info} />
       <Toggle label={label} checked={checked} onChange={onChange} />
     </div>
   );
@@ -103,16 +110,17 @@ export interface Choice<T extends string> {
 
 interface ChoiceRowProps<T extends string> {
   label: string;
+  info?: string;
   choices: Choice<T>[];
   value: T;
   onChange: (value: T) => void;
 }
 
 /** A setting with a few options side by side; the chosen one is blue, like a toggle that's on. */
-export function ChoiceRow<T extends string>({ label, choices, value, onChange }: ChoiceRowProps<T>) {
+export function ChoiceRow<T extends string>({ label, info, choices, value, onChange }: ChoiceRowProps<T>) {
   return (
     <div className="toggle-row">
-      <span className="toggle-label">{label}</span>
+      <RowLabel label={label} info={info} />
       <div className="choices" role="radiogroup" aria-label={label}>
         {choices.map((choice) => (
           <button

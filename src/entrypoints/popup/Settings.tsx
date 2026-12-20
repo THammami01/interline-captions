@@ -2,7 +2,7 @@ import { ChevronDown, Mail, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { isSameLanguage, languageTag } from '@/lib/captions/language';
 import { LANGUAGES } from '@/lib/languages';
-import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle } from '@/lib/settings';
+import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle, type TextDirection } from '@/lib/settings';
 import {
   captionPosition,
   outputLanguages,
@@ -10,6 +10,7 @@ import {
   resetItems,
   showCcLanguage,
   streamWords,
+  textDirection,
 } from '@/lib/storage';
 import { BackHeader, ChoiceRow, PositionPicker, SectionLabel, SUPPORT_EMAIL, supportMailto, ToggleRow } from './ui';
 
@@ -18,19 +19,21 @@ export interface SettingsValues {
   languages: readonly string[];
   showCc: boolean;
   prefix: PrefixStyle;
+  direction: TextDirection;
   stream: boolean;
   position: BoxPosition;
 }
 
 export async function loadSettings(): Promise<SettingsValues> {
-  const [languages, showCc, prefix, stream, position] = await Promise.all([
+  const [languages, showCc, prefix, direction, stream, position] = await Promise.all([
     outputLanguages.get(),
     showCcLanguage.get(),
     prefixStyle.get(),
+    textDirection.get(),
     streamWords.get(),
     captionPosition.get(),
   ]);
-  return { languages, showCc, prefix, stream, position };
+  return { languages, showCc, prefix, direction, stream, position };
 }
 
 /** One row per language, '' for a row with none picked; Language 2 always has a row. */
@@ -52,6 +55,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
   const [rows, setRows] = useState(() => toRows(initial.languages));
   const [showCc, setShowCc] = useState(initial.showCc);
   const [prefix, setPrefix] = useState(initial.prefix);
+  const [direction, setDirection] = useState(initial.direction);
   const [stream, setStream] = useState(initial.stream);
   const [position, setPosition] = useState(initial.position);
 
@@ -81,6 +85,11 @@ export function Settings({ initial, onBack }: SettingsProps) {
     void prefixStyle.set(style);
   }
 
+  function chooseDirection(value: TextDirection) {
+    setDirection(value);
+    void textDirection.set(value);
+  }
+
   function chooseStream(on: boolean) {
     setStream(on);
     void streamWords.set(on);
@@ -95,9 +104,10 @@ export function Settings({ initial, onBack }: SettingsProps) {
     setRows(toRows(outputLanguages.fallback));
     setShowCc(showCcLanguage.fallback);
     setPrefix(prefixStyle.fallback);
+    setDirection(textDirection.fallback);
     setStream(streamWords.fallback);
     setPosition(captionPosition.fallback);
-    void resetItems([outputLanguages, showCcLanguage, prefixStyle, streamWords, captionPosition]);
+    void resetItems([outputLanguages, showCcLanguage, prefixStyle, textDirection, streamWords, captionPosition]);
   }
 
   const firstTag = languageTag(rows[0] ?? '');
@@ -182,6 +192,17 @@ export function Settings({ initial, onBack }: SettingsProps) {
             ]}
             value={prefix}
             onChange={choosePrefix}
+          />
+          <ChoiceRow
+            label="Text direction"
+            info="LTR or RTL makes every line read that way. Default leaves it to YouTube, which shows every line right to left while the CC menu is set to a right-to-left language, such as Arabic or Hebrew."
+            choices={[
+              { value: 'default', label: 'Default', description: 'As YouTube shows it' },
+              { value: 'ltr', label: 'LTR', description: 'Left to right' },
+              { value: 'rtl', label: 'RTL', description: 'Right to left' },
+            ]}
+            value={direction}
+            onChange={chooseDirection}
           />
           <ToggleRow
             label="Stream words"

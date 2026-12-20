@@ -1,4 +1,4 @@
-import { DEFAULT_BOX_POSITION, type BoxPosition, type PrefixStyle } from '../settings';
+import { DEFAULT_BOX_POSITION, type BoxPosition, type PrefixStyle, type TextDirection } from '../settings';
 import {
   eventEnd,
   textEvents,
@@ -32,6 +32,11 @@ export interface MergeOptions {
    * where YouTube puts them; any other spot moves every caption there.
    */
   position?: BoxPosition;
+  /**
+   * Which way every line reads. 'default' (or unset) leaves it to the track:
+   * left to right, unless the video's captions say otherwise.
+   */
+  direction?: TextDirection;
   /**
    * Auto-generated captions shown word by word: how long a finished line stays
    * fully on screen before the next line may replace it, so its last words can be read.
@@ -69,10 +74,23 @@ function linePrefix(prefix: PrefixStyle | undefined, tag: string): string {
   return `[${tag}] `;
 }
 
+/**
+ * Unicode marks that make a line read right to left or left to right, whatever
+ * the caption box's own direction. The box's direction can't be set instead:
+ * the window style's print direction works only until the CC menu shows a
+ * right-to-left language, and then the player makes every window right to left.
+ */
+const ISOLATES: Record<TextDirection, [string, string]> = {
+  default: ['', ''],
+  rtl: ['\u2067', '\u2069'], // RIGHT-TO-LEFT ISOLATE … POP DIRECTIONAL ISOLATE
+  ltr: ['\u2066', '\u2069'], // LEFT-TO-RIGHT ISOLATE … POP DIRECTIONAL ISOLATE
+};
+
 /** A caption's text: one line per language that has something to show, in order. */
-function formatLines(prefix: PrefixStyle | undefined, lines: readonly CaptionLine[], texts: readonly string[]): string {
+function formatLines(options: MergeOptions, lines: readonly CaptionLine[], texts: readonly string[]): string {
+  const [open, close] = ISOLATES[options.direction ?? 'default'];
   return lines
-    .map((line, i) => (texts[i] ? linePrefix(prefix, line.tag) + texts[i] : ''))
+    .map((line, i) => (texts[i] ? open + linePrefix(options.prefix, line.tag) + texts[i] + close : ''))
     .filter(Boolean)
     .join('\n');
 }
@@ -102,11 +120,18 @@ const COLUMNS = {
  */
 const AUTO_CAPTION_COLUMN = { anchorColumn: 0, ahHorPos: 20, juJustifCode: 0 } as const;
 
+/**
+ * The same for lines read right to left: the box's right edge at 80%, text
+ * aligned right, so a line grows to the left and its first words stay put.
+ */
+const AUTO_CAPTION_COLUMN_RTL = { anchorColumn: 2, ahHorPos: 80, juJustifCode: 1 } as const;
+
 /** The caption window for a spot on the video, anchored at that corner or edge. */
-function placementAt(spot: BoxPosition, wordTimed: boolean): Placement {
+function placementAt(spot: BoxPosition, wordTimed: boolean, rightToLeft: boolean): Placement {
   const [rowName, columnName] = spot.split('-') as [keyof typeof ROWS, keyof typeof COLUMNS];
   const row = ROWS[rowName];
-  const column = wordTimed && columnName === 'center' ? AUTO_CAPTION_COLUMN : COLUMNS[columnName];
+  const autoColumn = rightToLeft ? AUTO_CAPTION_COLUMN_RTL : AUTO_CAPTION_COLUMN;
+  const column = wordTimed && columnName === 'center' ? autoColumn : COLUMNS[columnName];
   return {
     position: { apPoint: row.anchorRow * 3 + column.anchorColumn, ahHorPos: column.ahHorPos, avVerPos: row.avVerPos },
     style: { juJustifCode: column.juJustifCode },
@@ -186,7 +211,7 @@ function mergeCaptions(original: Json3, lines: readonly CaptionLine[], options: 
   // pop-on captions they would pile up, so each one ends when the next begins.
   const rollUp = original.events.some((event) => event.aAppend);
   const spot = options.position ?? DEFAULT_BOX_POSITION;
-  const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot, false);
+  const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot, false, options.direction === 'rtl');
 
   const events: Json3Event[] = [];
   cues.forEach((cue, i) => {
@@ -196,7 +221,7 @@ function mergeCaptions(original: Json3, lines: readonly CaptionLine[], options: 
       const groups = translations[l];
       return groups ? joinText((groups[i] ?? []).map((t) => t.text), line.locale) : cue.text;
     });
-    const text = formatLines(options.prefix, lines, texts);
+    const text = formatLines(options, lines, texts);
     if (!text) return; // the original isn't shown, and nothing was translated here
     const event: Json3Event = {
       tStartMs: cue.start,
@@ -343,7 +368,7 @@ function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options:
   /** The caption text: the original as far as `shown`, each translation as far as `reveal` gives it. */
   const captionText = (shown: string, reveal: (l: number) => string) =>
     formatLines(
-      options.prefix,
+      options,
       lines,
       lines.map((line, l) => (line.translation ? reveal(l) : shown)),
     );
@@ -406,7 +431,7 @@ function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options:
   // to the default position on the next word.
   const last = events.at(-1);
   const windowEvent: Json3Event = { tStartMs: 0, dDurationMs: last ? eventEnd(last) : 0, id: WINDOW_ID, wpWinPosId: 1, wsWinStyleId: 1 };
-  const placement = placementAt(options.position ?? DEFAULT_BOX_POSITION, true);
+  const placement = placementAt(options.position ?? DEFAULT_BOX_POSITION, true, options.direction === 'rtl');
 
   return {
     wireMagic: 'pb3',

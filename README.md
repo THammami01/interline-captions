@@ -30,17 +30,17 @@ While working on it, `npm run dev` keeps `.output/chrome-mv3-dev` up to date; lo
   (`src/lib/captions/merge.ts`) and hands the result to the player, which renders it like any other
   track.
 - `src/entrypoints/youtube-bridge.content.ts` passes the caption settings (whether Interline is on,
-  output languages, whether to show YouTube's CC language, line prefix, word streaming, caption
-  position, whether someone is signed in) from extension storage to the page, and the hook reloads
-  the captions when they change.
+  output languages, whether to show YouTube's CC language, line prefix, text direction, word
+  streaming, caption position, whether someone is signed in) from extension storage to the page, and
+  the hook reloads the captions when they change.
 - `src/entrypoints/youtube-sign-in.content.ts` puts the sign-in button on the video while nobody is
   signed in and Interline is on. Clicking it asks `src/entrypoints/background.ts` to open the popup at the sign-in form.
 - `src/lib/auth.ts` is the sign-in by emailed code. There is no server yet, so nothing is sent and the
   code is always `000000`; the requests a server would answer are commented out.
 - `src/entrypoints/popup/` is the React popup: sign-in, an on/off switch, and Settings for the output
-  languages, YouTube's CC language, line prefix, word streaming and caption position. **Reset to
-  defaults** puts them all back in one write. **Contact Support** starts an email to
-  `contact@tarekhammami.com`.
+  languages, YouTube's CC language, line prefix, text direction, word streaming and caption
+  position. **Reset to defaults** puts them all back in one write. **Contact Support** starts an
+  email to `contact@tarekhammami.com`.
 
 What you see:
 
@@ -61,6 +61,13 @@ What you see:
   words** off, each caption appears whole when its first word is spoken.
 - Each line starts with its language (`[DE]`), a dash or nothing, as picked under **Settings → Line
   prefix**.
+- **Settings → Text direction** makes every line read left to right (**LTR**) or right to left
+  (**RTL**, for Arabic, Hebrew, Persian or Urdu lines), with Unicode direction marks around each line.
+  **Default** leaves it to YouTube, which shows every line right to left while the CC menu is set to
+  a right-to-left language, and left to right otherwise. The direction is the same for every line,
+  so a line in the other direction shows its tag and end punctuation on the other side.
+  Auto-generated captions in the middle read right to left from a fixed right edge, a fifth of the
+  way in, mirroring YouTube's left edge.
 - **Settings → Caption position** moves the captions to a corner or to the middle of the top or
   bottom edge. Bottom centre, the default, leaves them where YouTube puts them. Text lines up with its
   side of the video, so on the right a streaming line grows leftward. Auto-generated captions in the

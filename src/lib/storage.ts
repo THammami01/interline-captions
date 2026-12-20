@@ -1,6 +1,13 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGES } from './bridge';
-import { DEFAULT_BOX_POSITION, DEFAULT_PREFIX_STYLE, type BoxPosition, type PrefixStyle } from './settings';
+import {
+  DEFAULT_BOX_POSITION,
+  DEFAULT_PREFIX_STYLE,
+  DEFAULT_TEXT_DIRECTION,
+  type BoxPosition,
+  type PrefixStyle,
+  type TextDirection,
+} from './settings';
 
 export interface StoredItem<T> {
   readonly key: string;
@@ -95,6 +102,9 @@ export const showCcLanguage = defineItem<boolean>('showCcLanguage', DEFAULT_CAPT
 
 /** What goes in front of each caption line. */
 export const prefixStyle = defineItem<PrefixStyle>('prefixStyle', DEFAULT_PREFIX_STYLE);
+
+/** Which way the caption lines read. */
+export const textDirection = defineItem<TextDirection>('textDirection', DEFAULT_TEXT_DIRECTION);
 
 /** Whether auto-generated captions appear word by word, or each line whole. */
 export const streamWords = defineItem<boolean>('streamWords', DEFAULT_CAPTION_SETTINGS.streamWords);

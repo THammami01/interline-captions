@@ -9,6 +9,7 @@ import {
   resetItems,
   showCcLanguage,
   streamWords,
+  textDirection,
 } from './storage';
 
 describe('resetItems', () => {
@@ -30,9 +31,10 @@ describe('resetItems', () => {
     await prefixStyle.set('dash');
     await streamWords.set(false);
     await showCcLanguage.set(false);
+    await textDirection.set('rtl');
     let writes = 0;
     fakeBrowser.storage.onChanged.addListener(() => writes++);
-    await resetItems([outputLanguages, showCcLanguage, prefixStyle, streamWords, captionPosition]);
+    await resetItems([outputLanguages, showCcLanguage, prefixStyle, textDirection, streamWords, captionPosition]);
     expect(writes).toBe(1);
   });
 

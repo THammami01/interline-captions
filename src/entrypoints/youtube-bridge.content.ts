@@ -8,6 +8,7 @@ import {
   prefixStyle,
   showCcLanguage,
   streamWords,
+  textDirection,
   type StoredItem,
 } from '@/lib/storage';
 
@@ -45,6 +46,7 @@ export default defineContentScript({
       follow(outputLanguages, (value) => (settings.outputLanguages = value)),
       follow(showCcLanguage, (value) => (settings.showCcLanguage = value)),
       follow(prefixStyle, (value) => (settings.prefix = value)),
+      follow(textDirection, (value) => (settings.direction = value)),
       follow(streamWords, (value) => (settings.streamWords = value)),
       follow(captionPosition, (value) => (settings.position = value)),
       follow(account, (value) => (settings.signedIn = value !== null)),
