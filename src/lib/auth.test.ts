@@ -1,31 +1,100 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CODE_LIFETIME_MS,
+  endSession,
   isCodeAlive,
   isValidEmail,
   normalizeEmail,
   resendWaitSeconds,
   sendCode,
-  TEST_CODE,
+  SignInError,
   verifyCode,
 } from './auth';
 
+const backend = vi.hoisted(() => ({
+  configured: true,
+  auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signOut: vi.fn() },
+}));
+
+vi.mock('./backend', () => ({
+  isBackendConfigured: () => backend.configured,
+  supabase: () => ({ auth: backend.auth }),
+}));
+
+/** The problem a sign-in request failed with, or 'ok'. */
+function outcome(request: Promise<unknown>): Promise<string> {
+  return request.then(
+    () => 'ok',
+    (error: unknown) => (error instanceof SignInError ? error.problem : `not a SignInError: ${String(error)}`),
+  );
+}
+
 describe('auth', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    backend.configured = true;
+    vi.resetAllMocks();
+  });
 
-  /** Runs a request to the end without waiting for its pretend network time. */
-  async function settle<T>(request: Promise<T>): Promise<T> {
-    await vi.runAllTimersAsync();
-    return request;
-  }
+  it('asks Supabase to email a code, making the account the first time', async () => {
+    backend.auth.signInWithOtp.mockResolvedValue({ data: { user: null, session: null }, error: null });
+    await sendCode('alex@example.com');
+    expect(backend.auth.signInWithOtp).toHaveBeenCalledWith({
+      email: 'alex@example.com',
+      options: { shouldCreateUser: true },
+    });
+  });
 
-  it('accepts only the test code for now', async () => {
-    expect(TEST_CODE).toBe('000000');
-    await settle(sendCode('alex@example.com'));
-    expect(await settle(verifyCode('alex@example.com', '000000'))).toBe(true);
-    expect(await settle(verifyCode('alex@example.com', '123456'))).toBe(false);
-    expect(await settle(verifyCode('alex@example.com', ''))).toBe(false);
+  it('says why a code could not be sent', async () => {
+    const failing = (error: object) => {
+      backend.auth.signInWithOtp.mockResolvedValueOnce({ data: { user: null, session: null }, error });
+      return outcome(sendCode('alex@example.com'));
+    };
+    expect(await failing({ status: 429, code: 'over_email_send_rate_limit' })).toBe('too-soon');
+    expect(await failing({ status: 400, code: 'email_address_invalid' })).toBe('bad-email');
+    expect(await failing({ status: 500, code: 'unexpected_failure' })).toBe('failed');
+    expect(await failing({ status: 0, name: 'AuthRetryableFetchError' })).toBe('failed'); // offline
+  });
+
+  it("gives the account's email for the right code, and null for a wrong or expired one", async () => {
+    backend.auth.verifyOtp.mockResolvedValueOnce({
+      data: { user: { email: 'alex@example.com' }, session: {} },
+      error: null,
+    });
+    expect(await verifyCode('alex@example.com', '12345678')).toBe('alex@example.com');
+    expect(backend.auth.verifyOtp).toHaveBeenCalledWith({ email: 'alex@example.com', token: '12345678', type: 'email' });
+
+    backend.auth.verifyOtp.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { status: 403, code: 'otp_expired' },
+    });
+    expect(await verifyCode('alex@example.com', '87654321')).toBeNull();
+  });
+
+  it('tells a refused code from one that could not be checked', async () => {
+    const failing = (error: object) => {
+      backend.auth.verifyOtp.mockResolvedValueOnce({ data: { user: null, session: null }, error });
+      return outcome(verifyCode('alex@example.com', '12345678'));
+    };
+    expect(await failing({ status: 429, code: 'over_request_rate_limit' })).toBe('too-soon');
+    expect(await failing({ status: 500, code: 'unexpected_failure' })).toBe('failed');
+    expect(await failing({ status: 0, name: 'AuthRetryableFetchError' })).toBe('failed');
+  });
+
+  it('needs the Supabase project to be set up', async () => {
+    backend.configured = false;
+    expect(await outcome(sendCode('alex@example.com'))).toBe('unavailable');
+    expect(await outcome(verifyCode('alex@example.com', '12345678'))).toBe('unavailable');
+    await endSession();
+    expect(backend.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(backend.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("ends only this browser's session, and signs out even when that fails", async () => {
+    backend.auth.signOut.mockResolvedValueOnce({ error: null });
+    await endSession();
+    expect(backend.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    backend.auth.signOut.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(endSession()).resolves.toBeUndefined();
   });
 
   it('checks and tidies email addresses', () => {
@@ -35,13 +104,13 @@ describe('auth', () => {
     expect(isValidEmail('alex example.com')).toBe(false);
   });
 
-  it('lets a new code be sent after 30 seconds', () => {
+  it('lets a new code be sent after a minute, as Supabase does', () => {
     const sentAt = 1_000_000;
-    expect(resendWaitSeconds(sentAt, sentAt)).toBe(30);
-    expect(resendWaitSeconds(sentAt, sentAt + 100)).toBe(30);
-    expect(resendWaitSeconds(sentAt, sentAt + 29_001)).toBe(1);
-    expect(resendWaitSeconds(sentAt, sentAt + 30_000)).toBe(0);
-    expect(resendWaitSeconds(sentAt, sentAt - 5_000)).toBe(30); // clock turned back
+    expect(resendWaitSeconds(sentAt, sentAt)).toBe(60);
+    expect(resendWaitSeconds(sentAt, sentAt + 100)).toBe(60);
+    expect(resendWaitSeconds(sentAt, sentAt + 59_001)).toBe(1);
+    expect(resendWaitSeconds(sentAt, sentAt + 60_000)).toBe(0);
+    expect(resendWaitSeconds(sentAt, sentAt - 5_000)).toBe(60); // clock turned back
   });
 
   it('keeps a sent code usable for ten minutes', () => {

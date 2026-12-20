@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { isCodeAlive } from '@/lib/auth';
+import { endSession, isCodeAlive } from '@/lib/auth';
 import {
   account as accountItem,
   enabled as enabledItem,
+  googleSignInFailed,
   pendingSignIn as pendingItem,
   signInRequested,
   type Account,
@@ -28,20 +29,27 @@ export function App() {
   /** The email typed in the sign-in form. */
   const [email, setEmail] = useState('');
   const [pending, setPending] = useState<PendingSignIn | null>(null);
+  /** Google sign-in didn't work: the sign-in form says so. */
+  const [googleFailed, setGoogleFailed] = useState(false);
 
   useEffect(() => {
     void (async () => {
-      const [account, enabled, settings, savedPending, requested] = await Promise.all([
+      const [account, enabled, settings, savedPending, requested, failed] = await Promise.all([
         accountItem.get(),
         enabledItem.get(),
         loadSettings(),
         pendingItem.get(),
         signInRequested.get(),
+        googleSignInFailed.get(),
       ]);
       if (requested) void signInRequested.set(false);
+      if (failed) void googleSignInFailed.set(false);
       if (!account) {
-        // Back from reading the email: carry on at the code.
-        if (savedPending && isCodeAlive(savedPending.sentAt)) {
+        if (failed) {
+          setGoogleFailed(true);
+          setView('email');
+        } else if (savedPending && isCodeAlive(savedPending.sentAt)) {
+          // Back from reading the email: carry on at the code.
           setPending(savedPending);
           setEmail(savedPending.email);
           setView('code');
@@ -51,6 +59,12 @@ export function App() {
       }
       setLoaded({ account, enabled, settings });
     })();
+    // Google sign-in finishes in the background, perhaps while this page is
+    // open in a window of its own.
+    return accountItem.watch((account) => {
+      setLoaded((current) => current && { ...current, account });
+      if (account) setView((current) => (current === 'email' || current === 'code' ? 'home' : current));
+    });
   }, []);
 
   if (!loaded) return null;
@@ -75,6 +89,7 @@ export function App() {
       return (
         <EmailStep
           initialEmail={email}
+          googleFailed={googleFailed}
           onBack={() => setView('home')}
           onCodeSent={async (sentTo) => {
             setEmail(sentTo);
@@ -91,8 +106,8 @@ export function App() {
           sentAt={pending.sentAt}
           onBack={() => setView('email')}
           onResent={(sentAt) => void savePending({ email: pending.email, sentAt })}
-          onVerified={async () => {
-            await setAccount({ email: pending.email });
+          onVerified={async (verifiedEmail) => {
+            await setAccount({ email: verifiedEmail });
             await savePending(null);
             setView('home');
           }}
@@ -118,7 +133,10 @@ export function App() {
           enabled={loaded.enabled}
           onEnabledChange={setEnabled}
           onSignIn={() => setView('email')}
-          onSignOut={() => void setAccount(null)}
+          onSignOut={() => {
+            void setAccount(null);
+            void endSession();
+          }}
           onOpenSettings={() => setView('settings')}
         />
       );

@@ -1,21 +1,20 @@
 /**
- * Sign-in with a code sent by email. There is no server yet, so for now
- * nothing is sent and the code is always 000000.
- *
- * The commented-out requests mark where a server of ours comes in. The
- * extension can't email anyone itself: an email service's key shipped inside
- * it could be read by anyone who installs it.
+ * Sign-in with a code sent by email. Interline's Supabase project (see
+ * backend.ts) emails the codes, checks them and keeps the accounts; Google
+ * sign-in is in google-sign-in.ts.
  */
+import type { AuthError } from '@supabase/supabase-js';
+import { isBackendConfigured, supabase } from './backend';
 
-/** The code every sign-in takes until codes are emailed for real. */
-export const TEST_CODE = '000000';
-export const CODE_LENGTH = 6;
-/** How long a sent code stays usable. Until then, the popup reopens at the code. */
+/** Digits in a sign-in code: Supabase's "Email OTP Length", set to 8. */
+export const CODE_LENGTH = 8;
+/**
+ * How long a sent code stays usable: Supabase's "Email OTP expiration", set to
+ * 600 seconds to match. Until then, the popup reopens at the code.
+ */
 export const CODE_LIFETIME_MS = 10 * 60 * 1000;
-/** How long to wait before another code can be asked for. */
-export const RESEND_AFTER_MS = 30 * 1000;
-/** Stands in for the time a request takes, so the buttons' busy states show. */
-const FAKE_REQUEST_MS = 600;
+/** How long to wait before another code can be asked for. Supabase allows one a minute. */
+export const RESEND_AFTER_MS = 60 * 1000;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,35 +38,58 @@ export function resendWaitSeconds(sentAt: number, now = Date.now()): number {
   return Math.min(RESEND_AFTER_MS / 1000, Math.max(0, Math.ceil(left / 1000)));
 }
 
-/** Emails a new sign-in code to `email`. */
+/**
+ * Why signing in didn't work: it isn't set up in this build, a code was asked
+ * for too soon after the last, the address was refused, the user closed
+ * Google's window, or anything else.
+ */
+export type SignInProblem = 'unavailable' | 'too-soon' | 'bad-email' | 'cancelled' | 'failed';
+
+export class SignInError extends Error {
+  constructor(
+    readonly problem: SignInProblem,
+    options?: ErrorOptions,
+  ) {
+    super(`Sign-in didn't work: ${problem}`, options);
+    this.name = 'SignInError';
+  }
+}
+
+function problemOf(error: AuthError): SignInProblem {
+  if (error.status === 429) return 'too-soon';
+  if (error.code === 'email_address_invalid') return 'bad-email';
+  return 'failed';
+}
+
+/** Emails a new sign-in code to `email`, making an account for it the first time. */
 export async function sendCode(email: string): Promise<void> {
-  // await post('/auth/code', { email });
-  void email;
-  await fakeRequest();
+  if (!isBackendConfigured()) throw new SignInError('unavailable');
+  const { error } = await supabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if (error) throw new SignInError(problemOf(error), { cause: error });
 }
 
-/** Whether `code` is the code last sent to `email`. */
-export async function verifyCode(email: string, code: string): Promise<boolean> {
-  // const response = await post('/auth/verify', { email, code });
-  // return response.ok; // and keep the session token it sends back
-  void email;
-  await fakeRequest();
-  return code === TEST_CODE;
+/**
+ * Checks `code` against the last one sent to `email`. Gives the account's
+ * email when it matches, and null when the code is wrong or has expired.
+ */
+export async function verifyCode(email: string, code: string): Promise<string | null> {
+  if (!isBackendConfigured()) throw new SignInError('unavailable');
+  const { data, error } = await supabase().auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) {
+    // Supabase answers a wrong or expired code with 403.
+    const refused = error.status !== undefined && error.status >= 400 && error.status < 500 && error.status !== 429;
+    if (refused) return null;
+    throw new SignInError(problemOf(error), { cause: error });
+  }
+  return data.user?.email ?? email;
 }
 
-function fakeRequest(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, FAKE_REQUEST_MS));
+/** Ends this browser's session with Supabase. Signing out of Interline goes ahead even if this fails. */
+export async function endSession(): Promise<void> {
+  if (!isBackendConfigured()) return;
+  try {
+    await supabase().auth.signOut({ scope: 'local' });
+  } catch {
+    // Offline, say: the session just stays unused.
+  }
 }
-
-// const AUTH_SERVER = 'https://auth.example.com';
-//
-// async function post(path: string, body: unknown): Promise<Response> {
-//   const response = await fetch(new URL(path, AUTH_SERVER), {
-//     method: 'POST',
-//     headers: { 'content-type': 'application/json' },
-//     body: JSON.stringify(body),
-//   });
-//   // 4xx answers mean a wrong code or address; anything else is the server's problem.
-//   if (response.status >= 500) throw new Error(`Sign-in server error ${response.status}`);
-//   return response;
-// }

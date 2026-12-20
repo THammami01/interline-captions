@@ -1,18 +1,49 @@
 import { Mail } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CODE_LENGTH, isValidEmail, normalizeEmail, resendWaitSeconds, sendCode, verifyCode } from '@/lib/auth';
+import { browser } from 'wxt/browser';
+import {
+  CODE_LENGTH,
+  isValidEmail,
+  normalizeEmail,
+  resendWaitSeconds,
+  sendCode,
+  SignInError,
+  verifyCode,
+} from '@/lib/auth';
+import { isGoogleSignInConfigured } from '@/lib/backend';
+import { GOOGLE_SIGN_IN, type GoogleSignInMessage } from '@/lib/messages';
 import { BackHeader } from './ui';
+
+const GOOGLE_FAILED = "Google sign-in didn't work. Try again, or use your email.";
+
+/** What to say when a code couldn't be sent. */
+function sendFailure(error: unknown): string {
+  switch (error instanceof SignInError ? error.problem : 'failed') {
+    case 'unavailable':
+      return "Sign-in isn't set up in this version.";
+    case 'too-soon':
+      return 'Wait a minute before asking for another code.';
+    case 'bad-email':
+      return "That email address can't be used.";
+    default:
+      return "Couldn't send the code. Try again.";
+  }
+}
 
 interface EmailStepProps {
   initialEmail: string;
+  /** Google sign-in was tried and didn't work. */
+  googleFailed: boolean;
   onBack: () => void;
   onCodeSent: (email: string) => void;
 }
 
-export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) {
+export function EmailStep({ initialEmail, googleFailed, onBack, onCodeSent }: EmailStepProps) {
   const [email, setEmail] = useState(initialEmail);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [googleError, setGoogleError] = useState(googleFailed ? GOOGLE_FAILED : '');
+  const [openingGoogle, setOpeningGoogle] = useState(false);
   const valid = isValidEmail(email);
 
   async function submit(event: FormEvent) {
@@ -23,17 +54,42 @@ export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) 
     const address = normalizeEmail(email);
     try {
       await sendCode(address);
-    } catch {
+    } catch (failure) {
       setSending(false);
-      setError("Couldn't send the code. Try again.");
+      setError(sendFailure(failure));
       return;
     }
     onCodeSent(address);
   }
 
+  function continueWithGoogle() {
+    setGoogleError('');
+    setOpeningGoogle(true);
+    // The background signs in, as this popup closes when Google's window opens.
+    // Opened as a window of its own instead, the page stays: it's ready again
+    // once Google's window has closed and given the focus back.
+    window.addEventListener('focus', () => setOpeningGoogle(false), { once: true });
+    const message: GoogleSignInMessage = { type: GOOGLE_SIGN_IN };
+    browser.runtime.sendMessage(message).catch(() => {});
+  }
+
   return (
     <main className="screen">
       <BackHeader title="Sign in" onBack={onBack} />
+      {isGoogleSignInConfigured() && (
+        <>
+          <button type="button" className="button button-google" disabled={openingGoogle} onClick={continueWithGoogle}>
+            <GoogleLogo />
+            {openingGoogle ? 'Opening Google…' : 'Continue with Google'}
+          </button>
+          {googleError && (
+            <p className="form-error" role="alert">
+              {googleError}
+            </p>
+          )}
+          <p className="or">or</p>
+        </>
+      )}
       <p className="lede">
         Enter your email.
         <br />
@@ -62,13 +118,38 @@ export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) 
   );
 }
 
+/** Google's "G", as its sign-in buttons show it. */
+function GoogleLogo() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
+
 interface CodeStepProps {
   email: string;
   /** When the last code was sent, in ms since the epoch. */
   sentAt: number;
   onBack: () => void;
   onResent: (sentAt: number) => void;
-  onVerified: () => void;
+  /** Gets the account's email, as Supabase has it. */
+  onVerified: (email: string) => void;
 }
 
 export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeStepProps) {
@@ -84,20 +165,24 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
     if (code.length !== CODE_LENGTH || verifying) return;
     setVerifying(true);
     setError('');
-    let verified: boolean;
+    let verifiedEmail: string | null;
     try {
-      verified = await verifyCode(email, code);
-    } catch {
+      verifiedEmail = await verifyCode(email, code);
+    } catch (failure) {
       setVerifying(false);
-      setError("Couldn't check the code. Try again.");
+      setError(
+        failure instanceof SignInError && failure.problem === 'too-soon'
+          ? 'Too many tries. Wait a minute, then try again.'
+          : "Couldn't check the code. Try again.",
+      );
       return;
     }
-    if (verified) {
-      onVerified();
+    if (verifiedEmail) {
+      onVerified(verifiedEmail);
       return;
     }
     setVerifying(false);
-    setError("That code didn't work. Try again.");
+    setError("That code didn't work or has expired.");
     // After the re-render that enables the input again.
     setTimeout(() => input.current?.select());
   }
@@ -110,8 +195,8 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
       await sendCode(email);
       setCode('');
       onResent(Date.now());
-    } catch {
-      setError("Couldn't send a new code. Try again.");
+    } catch (failure) {
+      setError(sendFailure(failure));
     } finally {
       setResending(false);
     }
@@ -123,7 +208,7 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
       <div className="check-email">
         <Mail size={29} />
         <h2>Check your email</h2>
-        <p>Enter the 6-digit code we sent to</p>
+        <p>Enter the {CODE_LENGTH}-digit code we sent to</p>
         <strong>{email}</strong>
       </div>
       <form className="form" onSubmit={submit}>
@@ -132,8 +217,8 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
           className="input input-code"
           inputMode="numeric"
           autoComplete="one-time-code"
-          placeholder="000000"
-          aria-label="6-digit code"
+          placeholder={'0'.repeat(CODE_LENGTH)}
+          aria-label={`${CODE_LENGTH}-digit code`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'code-error' : undefined}
           maxLength={CODE_LENGTH}

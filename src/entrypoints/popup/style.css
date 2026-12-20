@@ -196,6 +196,43 @@ button {
   border-top: 1px solid var(--border);
 }
 
+/* Google's sign-in button: white, with a grey edge and its four-colour G. */
+.button-google {
+  border-color: #747775;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 500;
+}
+
+.button-google:hover:not(:disabled) {
+  background: var(--panel);
+}
+
+.button-google:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* "or" on a line, between Google's button and the email form. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  border-top: 1px solid var(--border);
+  content: '';
+}
+
+.or + .lede {
+  margin-top: 0;
+}
+
 /* Home */
 
 .intro {

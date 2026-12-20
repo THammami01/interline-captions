@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+  Interline's sign-in code email. In Supabase, under Authentication → Emails →
+  Templates, use it for both "Confirm sign up" and "Magic link or OTP", with
+  the subject: Your Interline sign-in code
+  Tables and inline styles, so that every email client shows it the same way.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Your Interline sign-in code</title>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #f5f5f5">
+    <!-- The line inboxes show next to the subject. -->
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #f5f5f5; opacity: 0">
+      {{ .Token }} is your Interline sign-in code. It expires in 10 minutes.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f5f5f5">
+      <tr>
+        <td align="center" style="padding: 40px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="max-width: 480px; background-color: #ffffff; border: 1px solid #e5e5e5"
+          >
+            <tr>
+              <td
+                style="padding: 32px 32px 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; line-height: 24px; font-weight: 700; color: #0a0a0a"
+              >
+                <span style="color: #2346dd">i</span>nterline
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 32px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+                <h1 style="margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; color: #0a0a0a">Your sign-in code</h1>
+                <p style="margin: 0; font-size: 15px; line-height: 24px; color: #404040">Enter this code in Interline to finish signing in.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 32px 0">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td
+                      align="center"
+                      style="padding: 18px 0 18px 8px; background-color: #fafafa; border: 1px solid #e5e5e5; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: 8px; color: #0a0a0a"
+                    >
+                      {{ .Token }}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="padding: 16px 32px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #737373"
+              >
+                It expires in 10 minutes.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 0 32px">
+                <div style="border-top: 1px solid #e5e5e5; font-size: 0; line-height: 0">&nbsp;</div>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="padding: 20px 32px 28px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 18px; color: #737373"
+              >
+                If you didn't ask for this code, you can ignore this email: no one can sign in without it.
+              </td>
+            </tr>
+          </table>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px">
+            <tr>
+              <td
+                align="center"
+                style="padding: 20px 32px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 18px; color: #a3a3a3"
+              >
+                Interline · YouTube captions in several languages
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -135,6 +135,9 @@ export const pendingSignIn = defineItem<PendingSignIn | null>('pendingSignIn', n
 /** Set when the sign-in button on a video opened the popup, so it starts at the sign-in form. */
 export const signInRequested = defineItem<boolean>('signInRequested', false, 'session');
 
+/** Set when Google sign-in didn't work, so the popup can say so when it opens. */
+export const googleSignInFailed = defineItem<boolean>('googleSignInFailed', false, 'session');
+
 /** Earlier versions kept a single caption language, under this key. */
 const LEGACY_OUTPUT_LANGUAGE = 'outputLanguage';
 
