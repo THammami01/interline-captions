@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { BoxPosition } from '../settings';
 import fixture from './__fixtures__/kurzgesagt-ki.json';
 import { eventEnd, textEvents, type Json3 } from './json3';
 import { isSameLanguage, languageTag, languageTags } from './language';
@@ -238,5 +239,43 @@ describe('mergeTracks: auto-generated captions shown whole', () => {
 
   it('leaves uploaded captions as they are', () => {
     expect(mergeTracks(manDe, manEn, { ...options, streamWords: false })).toEqual(mergeTracks(manDe, manEn, options));
+  });
+});
+
+describe('mergeTracks: caption box position', () => {
+  /** What the captions say and when, without where they go. */
+  const content = (track: Json3) => track.events.map(({ tStartMs, dDurationMs, segs }) => ({ tStartMs, dDurationMs, segs }));
+  const placed = (position: BoxPosition) => {
+    const merged = mergeTracks(manDe, manEn, { ...options, position });
+    return [merged.wpWinPositions?.[1], merged.wsWinStyles?.[1]];
+  };
+
+  it('leaves captions where YouTube puts them at bottom centre, the default', () => {
+    expect(mergeTracks(manDe, manEn, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(manDe, manEn, options));
+    expect(mergeTracks(asrDe, asrEn, { ...options, position: 'bottom-center' })).toEqual(mergeTracks(asrDe, asrEn, options));
+  });
+
+  it('moves every uploaded caption to the chosen spot, changing nothing else', () => {
+    const merged = mergeTracks(manDe, manEn, { ...options, position: 'top-center' });
+    expect(merged.events.every((e) => e.wpWinPosId === 1 && e.wsWinStyleId === 1)).toBe(true);
+    expect(content(merged)).toEqual(content(mergeTracks(manDe, manEn, options)));
+  });
+
+  it('anchors the box at that corner or edge, its text lined up with that side', () => {
+    expect(placed('top-left')).toEqual([{ apPoint: 0, ahHorPos: 0, avVerPos: 0 }, { juJustifCode: 0 }]);
+    expect(placed('top-center')).toEqual([{ apPoint: 1, ahHorPos: 50, avVerPos: 0 }, { juJustifCode: 2 }]);
+    expect(placed('top-right')).toEqual([{ apPoint: 2, ahHorPos: 100, avVerPos: 0 }, { juJustifCode: 1 }]);
+    expect(placed('bottom-left')).toEqual([{ apPoint: 6, ahHorPos: 0, avVerPos: 100 }, { juJustifCode: 0 }]);
+    expect(placed('bottom-right')).toEqual([{ apPoint: 8, ahHorPos: 100, avVerPos: 100 }, { juJustifCode: 1 }]);
+  });
+
+  it('keeps auto-captions in the middle column growing to the right, as YouTube does', () => {
+    const top = mergeTracks(asrDe, asrEn, { ...options, position: 'top-center' });
+    expect(top.wpWinPositions?.[1]).toEqual({ apPoint: 0, ahHorPos: 20, avVerPos: 0 });
+    expect(top.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+    const corner = mergeTracks(asrDe, asrEn, { ...options, position: 'bottom-right' });
+    expect(corner.wpWinPositions?.[1]).toEqual({ apPoint: 8, ahHorPos: 100, avVerPos: 100 });
+    expect(corner.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 1 });
+    expect(content(corner)).toEqual(content(mergeTracks(asrDe, asrEn, options)));
   });
 });

@@ -620,4 +620,9 @@ button {
   background: none;
   color: var(--muted);
   font-weight: 500;
+  text-decoration: none;
+}
+
+.contact:hover {
+  color: var(--text);
 }

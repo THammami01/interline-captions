@@ -1,9 +1,27 @@
 import { ArrowLeft, Info } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
 
 export const APP_NAME = 'dualine';
+/** Where "Contact Support" writes to. */
+export const SUPPORT_EMAIL = 'contact@tarekhammami.com';
+
+export function extensionVersion(): string {
+  try {
+    return browser.runtime.getManifest().version;
+  } catch {
+    return '0.0.1'; // popup opened outside the extension, as a design preview
+  }
+}
+
+/** A new email to support. The version in the subject tells which build a report is about. */
+export function supportMailto(): string {
+  const name = APP_NAME.charAt(0).toUpperCase() + APP_NAME.slice(1);
+  const subject = `${name} support (v${extensionVersion()})`;
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
 
 export function Header({ version }: { version: string }) {
   return (

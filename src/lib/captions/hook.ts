@@ -161,6 +161,7 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
         targetLocale: target,
         prefix: settings.prefix,
         streamWords: settings.streamWords,
+        position: settings.position,
       });
       return JSON.stringify(merged);
     } catch (error) {

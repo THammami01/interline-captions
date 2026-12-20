@@ -1,5 +1,12 @@
-import type { PrefixStyle } from '../settings';
-import { eventEnd, textEvents, type Json3, type Json3Event } from './json3';
+import { DEFAULT_BOX_POSITION, type BoxPosition, type PrefixStyle } from '../settings';
+import {
+  eventEnd,
+  textEvents,
+  type Json3,
+  type Json3Event,
+  type Json3WindowPosition,
+  type Json3WindowStyle,
+} from './json3';
 import { cleanText, createRevealer, joinText } from './text';
 
 export interface MergeOptions {
@@ -16,6 +23,11 @@ export interface MergeOptions {
    * (the default), or whole from its first word on.
    */
   streamWords?: boolean;
+  /**
+   * Where the caption box goes. Bottom centre, the default, leaves captions
+   * where YouTube puts them; any other spot moves every caption there.
+   */
+  position?: BoxPosition;
   /**
    * Auto-generated captions shown word by word: how long a finished line stays
    * fully on screen before the next line may replace it, so its last words can be read.
@@ -59,6 +71,42 @@ export function formatDual(options: MergeOptions, original: string, translation:
   if (original) lines.push(linePrefix(options.prefix, options.sourceTag) + original);
   if (translation) lines.push(linePrefix(options.prefix, options.targetTag) + translation);
   return lines.join('\n');
+}
+
+interface Placement {
+  position: Json3WindowPosition;
+  style: Json3WindowStyle;
+}
+
+const ROWS = {
+  top: { anchorRow: 0, avVerPos: 0 },
+  bottom: { anchorRow: 2, avVerPos: 100 },
+} as const;
+
+// Text lines up with the side of the video the box is on.
+const COLUMNS = {
+  left: { anchorColumn: 0, ahHorPos: 0, juJustifCode: 0 },
+  center: { anchorColumn: 1, ahHorPos: 50, juJustifCode: 2 },
+  right: { anchorColumn: 2, ahHorPos: 100, juJustifCode: 1 },
+} as const;
+
+/**
+ * Where YouTube puts its own auto-captions: the box's left edge at 20% of the
+ * width (the player moves it nearer the edge when captions are enlarged), text
+ * aligned left, so a line growing word by word extends to the right instead of
+ * re-centring on every word.
+ */
+const AUTO_CAPTION_COLUMN = { anchorColumn: 0, ahHorPos: 20, juJustifCode: 0 } as const;
+
+/** The caption window for a spot on the video, anchored at that corner or edge. */
+function placementAt(spot: BoxPosition, wordTimed: boolean): Placement {
+  const [rowName, columnName] = spot.split('-') as [keyof typeof ROWS, keyof typeof COLUMNS];
+  const row = ROWS[rowName];
+  const column = wordTimed && columnName === 'center' ? AUTO_CAPTION_COLUMN : COLUMNS[columnName];
+  return {
+    position: { apPoint: row.anchorRow * 3 + column.anchorColumn, ahHorPos: column.ahHorPos, avVerPos: row.avVerPos },
+    style: { juJustifCode: column.juJustifCode },
+  };
 }
 
 interface Span {
@@ -130,6 +178,8 @@ function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions
   // Roll-up tracks without word timing keep earlier lines on screen; shown as
   // pop-on captions they would pile up, so each one ends when the next begins.
   const rollUp = original.events.some((event) => event.aAppend);
+  const spot = options.position ?? DEFAULT_BOX_POSITION;
+  const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot, false);
 
   const events = cues.map((cue, i): Json3Event => {
     const next = cues[i + 1];
@@ -140,12 +190,26 @@ function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions
       dDurationMs: Math.max(0, end - cue.start),
       segs: [{ utf8: formatDual(options, cue.text, translation) }],
     };
-    // Keep the creator's on-screen position (e.g. captions moved to the top).
-    if (!rollUp && cue.event.wpWinPosId !== undefined) event.wpWinPosId = cue.event.wpWinPosId;
-    if (!rollUp && cue.event.wsWinStyleId !== undefined) event.wsWinStyleId = cue.event.wsWinStyleId;
+    if (moved) {
+      event.wpWinPosId = 1;
+      event.wsWinStyleId = 1;
+    } else if (!rollUp) {
+      // Keep the creator's on-screen position (e.g. captions moved to the top).
+      if (cue.event.wpWinPosId !== undefined) event.wpWinPosId = cue.event.wpWinPosId;
+      if (cue.event.wsWinStyleId !== undefined) event.wsWinStyleId = cue.event.wsWinStyleId;
+    }
     return event;
   });
 
+  if (moved) {
+    return {
+      wireMagic: 'pb3',
+      pens: [{}],
+      wsWinStyles: [{}, moved.style],
+      wpWinPositions: [{}, moved.position],
+      events,
+    };
+  }
   return {
     wireMagic: 'pb3',
     pens: [{}],
@@ -313,6 +377,7 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
   // to the default position on the next word.
   const last = events.at(-1);
   const windowEvent: Json3Event = { tStartMs: 0, dDurationMs: last ? eventEnd(last) : 0, id: WINDOW_ID, wpWinPosId: 1, wsWinStyleId: 1 };
+  const placement = placementAt(options.position ?? DEFAULT_BOX_POSITION, true);
 
   return {
     wireMagic: 'pb3',
@@ -320,10 +385,8 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
     // Mode 0: the window shows only the current caption, sized to fit it.
     // Without it, the player treats a window holding many captions as one to
     // lay out all of them in advance, and sizes the box to fit the whole track.
-    wsWinStyles: [{}, { mhModeHint: 0, juJustifCode: 0 }],
-    // Anchor the box's left edge where YouTube anchors its own auto-captions,
-    // so a growing line extends to the right instead of re-centring on every word.
-    wpWinPositions: [{}, { apPoint: 6, ahHorPos: 20, avVerPos: 100 }],
+    wsWinStyles: [{}, { mhModeHint: 0, ...placement.style }],
+    wpWinPositions: [{}, placement.position],
     // The window comes first: the player looks it up when it reads each caption.
     events: last ? [windowEvent, ...events] : [],
   };

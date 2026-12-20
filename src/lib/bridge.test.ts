@@ -3,13 +3,14 @@ import { DEFAULT_CAPTION_SETTINGS, parseCaptionSettings } from './bridge';
 
 describe('parseCaptionSettings', () => {
   it('reads what the bridge writes', () => {
-    const settings = { outputLanguage: 'fr', prefix: 'dash', streamWords: false, signedIn: true };
+    const settings = { outputLanguage: 'fr', prefix: 'dash', streamWords: false, position: 'top-left', signedIn: true };
     expect(parseCaptionSettings(JSON.stringify(settings))).toEqual(settings);
   });
 
   it('uses the defaults for values it does not know', () => {
     expect(parseCaptionSettings('{"outputLanguage":"","prefix":"stars"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"outputLanguage":7,"streamWords":"no"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
+    expect(parseCaptionSettings('{"position":"middle"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{}')).toEqual(DEFAULT_CAPTION_SETTINGS);
   });
 

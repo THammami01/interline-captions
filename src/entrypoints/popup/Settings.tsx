@@ -4,32 +4,47 @@ import { languageTag } from '@/lib/captions/language';
 import { LANGUAGES } from '@/lib/languages';
 import {
   BOX_BACKGROUNDS,
+  DEFAULT_BOX_POSITION,
   DEFAULT_SETTINGS,
   TEXT_COLORS,
+  type BoxPosition,
   type CaptionBox,
   type MockSettings,
   type PrefixStyle,
   type TextStyle,
 } from '@/lib/settings';
-import { mockSettings, outputLanguage, prefixStyle, streamWords } from '@/lib/storage';
-import { BackHeader, ChoiceRow, Group, PositionPicker, SectionLabel, Slider, Swatches, ToggleRow } from './ui';
+import { captionPosition, mockSettings, outputLanguage, prefixStyle, streamWords } from '@/lib/storage';
+import {
+  BackHeader,
+  ChoiceRow,
+  Group,
+  PositionPicker,
+  SectionLabel,
+  Slider,
+  SUPPORT_EMAIL,
+  supportMailto,
+  Swatches,
+  ToggleRow,
+} from './ui';
 
 /** Everything the Settings screen shows, as stored. */
 export interface SettingsValues {
   language: string;
   prefix: PrefixStyle;
   stream: boolean;
+  position: BoxPosition;
   settings: MockSettings;
 }
 
 export async function loadSettings(): Promise<SettingsValues> {
-  const [language, prefix, stream, settings] = await Promise.all([
+  const [language, prefix, stream, position, settings] = await Promise.all([
     outputLanguage.get(),
     prefixStyle.get(),
     streamWords.get(),
+    captionPosition.get(),
     mockSettings.get(),
   ]);
-  return { language, prefix, stream, settings };
+  return { language, prefix, stream, position, settings };
 }
 
 interface SettingsProps {
@@ -41,9 +56,10 @@ export function Settings({ initial, onBack }: SettingsProps) {
   const [language, setLanguage] = useState(initial.language);
   const [prefix, setPrefix] = useState(initial.prefix);
   const [stream, setStream] = useState(initial.stream);
+  const [position, setPosition] = useState(initial.position);
   const [settings, setSettings] = useState(initial.settings);
 
-  // Open YouTube tabs pick up these three immediately.
+  // Open YouTube tabs pick these up immediately.
   function chooseLanguage(code: string) {
     setLanguage(code);
     void outputLanguage.set(code);
@@ -57,6 +73,21 @@ export function Settings({ initial, onBack }: SettingsProps) {
   function chooseStream(on: boolean) {
     setStream(on);
     void streamWords.set(on);
+  }
+
+  function choosePosition(spot: BoxPosition) {
+    setPosition(spot);
+    void captionPosition.set(spot);
+  }
+
+  function resetAppearance() {
+    update({
+      ...settings,
+      original: DEFAULT_SETTINGS.original,
+      translated: DEFAULT_SETTINGS.translated,
+      box: DEFAULT_SETTINGS.box,
+    });
+    choosePosition(DEFAULT_BOX_POSITION);
   }
 
   function update(next: MockSettings) {
@@ -152,7 +183,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
           </Group>
         ))}
         <Group title="Caption box">
-          <PositionPicker value={settings.box.position} onChange={(position) => updateBox({ position })} />
+          <PositionPicker value={position} onChange={choosePosition} />
           <Swatches
             label="Background"
             colors={BOX_BACKGROUNDS}
@@ -188,18 +219,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
           />
         </Group>
         <Group>
-          <button
-            type="button"
-            className="button button-outline button-quiet"
-            onClick={() =>
-              update({
-                ...settings,
-                original: DEFAULT_SETTINGS.original,
-                translated: DEFAULT_SETTINGS.translated,
-                box: DEFAULT_SETTINGS.box,
-              })
-            }
-          >
+          <button type="button" className="button button-outline button-quiet" onClick={resetAppearance}>
             Reset to defaults
           </button>
         </Group>
@@ -207,11 +227,11 @@ export function Settings({ initial, onBack }: SettingsProps) {
 
       <hr className="divider" />
 
-      {/* Mock: there is no support inbox yet. */}
-      <button type="button" className="contact">
+      {/* A new tab, so a webmail handler (e.g. Gmail) opens there rather than inside the popup. */}
+      <a className="contact" href={supportMailto()} target="_blank" rel="noreferrer" title={SUPPORT_EMAIL}>
         <Mail size={14} />
         Contact Support
-      </button>
+      </a>
     </main>
   );
 }

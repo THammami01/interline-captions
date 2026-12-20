@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { browser } from 'wxt/browser';
 import { isCodeAlive } from '@/lib/auth';
 import {
   account as accountItem,
@@ -11,20 +10,13 @@ import {
 import { Home } from './Home';
 import { loadSettings, Settings, type SettingsValues } from './Settings';
 import { CodeStep, EmailStep } from './SignIn';
+import { extensionVersion } from './ui';
 
 type View = 'home' | 'email' | 'code' | 'settings';
 
 interface Loaded {
   account: Account | null;
   settings: SettingsValues;
-}
-
-function extensionVersion(): string {
-  try {
-    return browser.runtime.getManifest().version;
-  } catch {
-    return '0.0.1'; // popup opened outside the extension, as a design preview
-  }
 }
 
 export function App() {

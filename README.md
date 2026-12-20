@@ -28,14 +28,16 @@ While working on it, `npm run dev` keeps `.output/chrome-mv3-dev` up to date; lo
   as is and translated by YouTube (`tlang`), merges the two (`src/lib/captions/merge.ts`) and hands the
   result to the player, which renders it like any other track.
 - `src/entrypoints/youtube-bridge.content.ts` passes the caption settings (output language, line
-  prefix, word streaming, whether someone is signed in) from extension storage to the page, and the
-  hook reloads the captions when they change.
+  prefix, word streaming, caption position, whether someone is signed in) from extension storage to
+  the page, and the hook reloads the captions when they change.
 - `src/entrypoints/youtube-sign-in.content.ts` puts the sign-in button on the video while nobody is
   signed in. Clicking it asks `src/entrypoints/background.ts` to open the popup at the sign-in form.
 - `src/lib/auth.ts` is the sign-in by emailed code. There is no server yet, so nothing is sent and the
   code is always `000000`; the requests a server would answer are commented out.
 - `src/entrypoints/popup/` is the React popup. Every setting except **Output language**, **Line
-  prefix** and **Stream words** is a mock-up.
+  prefix**, **Stream words** and **Caption box → Position** is a mock-up. **Reset to defaults** puts
+  the caption appearance back, position included. **Contact Support** starts an email to
+  `contact@tarekhammami.com`.
 
 What you see:
 
@@ -48,6 +50,11 @@ What you see:
   words** off, each pair appears whole when its first word is spoken.
 - Each line starts with its language (`[DE]`), a dash or nothing, as picked under **Settings → Line
   prefix**.
+- **Settings → Caption box → Position** moves the captions to a corner or to the middle of the top or
+  bottom edge. Bottom centre, the default, leaves them where YouTube puts them. Text lines up with its
+  side of the video, so on the right a streaming line grows leftward. Auto-generated captions in the
+  middle keep the fixed left edge YouTube gives its own, about a fifth of the way in (nearer the edge
+  when captions are enlarged), and grow rightward.
 - The track picked in YouTube's CC menu is the original. If it is already in the output language,
   YouTube's own captions show unchanged.
 - Changing a setting reloads the captions in open YouTube tabs; YouTube briefly shows its
@@ -67,7 +74,7 @@ What you see:
 
 "Dualine" is a placeholder. The name lives in `wxt.config.ts` (`manifest.name`), `APP_NAME` in
 `src/entrypoints/popup/ui.tsx` and the popup's `index.html`; the icon is drawn by
-`scripts/generate-icons.mjs`.
+`scripts/generate-icons.mjs`. The support address is `SUPPORT_EMAIL`, next to `APP_NAME`.
 
 ## Limits
 
@@ -76,3 +83,4 @@ What you see:
   change without notice.
 - Sign-in is only checked inside the extension. The captions come straight from YouTube, so a modified
   copy of the extension could skip it.
+- YouTube may centre the captions of its films and TV shows whatever the position setting says.

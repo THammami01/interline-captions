@@ -1,6 +1,13 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGE } from './bridge';
-import { DEFAULT_PREFIX_STYLE, DEFAULT_SETTINGS, type MockSettings, type PrefixStyle } from './settings';
+import {
+  DEFAULT_BOX_POSITION,
+  DEFAULT_PREFIX_STYLE,
+  DEFAULT_SETTINGS,
+  type BoxPosition,
+  type MockSettings,
+  type PrefixStyle,
+} from './settings';
 
 export interface StoredItem<T> {
   get(): Promise<T>;
@@ -62,6 +69,9 @@ export const prefixStyle = defineItem<PrefixStyle>('prefixStyle', DEFAULT_PREFIX
 
 /** Whether auto-generated captions appear word by word, or each line whole. */
 export const streamWords = defineItem<boolean>('streamWords', DEFAULT_CAPTION_SETTINGS.streamWords);
+
+/** Where the caption box sits on the video. */
+export const captionPosition = defineItem<BoxPosition>('captionPosition', DEFAULT_BOX_POSITION);
 
 export interface Account {
   email: string;

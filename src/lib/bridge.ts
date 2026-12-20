@@ -1,4 +1,11 @@
-import { DEFAULT_PREFIX_STYLE, PREFIX_STYLES, type PrefixStyle } from './settings';
+import {
+  BOX_POSITIONS,
+  DEFAULT_BOX_POSITION,
+  DEFAULT_PREFIX_STYLE,
+  PREFIX_STYLES,
+  type BoxPosition,
+  type PrefixStyle,
+} from './settings';
 
 /**
  * The extension's storage is not reachable from YouTube's page, where the
@@ -16,6 +23,7 @@ export interface CaptionSettings {
   prefix: PrefixStyle;
   /** Auto-generated captions: word by word as they are spoken, or each line whole. */
   streamWords: boolean;
+  position: BoxPosition;
   /** Dual captions are for signed-in users; YouTube's own show otherwise. */
   signedIn: boolean;
 }
@@ -24,6 +32,7 @@ export const DEFAULT_CAPTION_SETTINGS: CaptionSettings = {
   outputLanguage: DEFAULT_OUTPUT_LANGUAGE,
   prefix: DEFAULT_PREFIX_STYLE,
   streamWords: true,
+  position: DEFAULT_BOX_POSITION,
   signedIn: false,
 };
 
@@ -41,12 +50,13 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { outputLanguage, prefix, streamWords, signedIn } = value as Record<string, unknown>;
+  const { outputLanguage, prefix, streamWords, position, signedIn } = value as Record<string, unknown>;
   return {
     outputLanguage:
       typeof outputLanguage === 'string' && outputLanguage ? outputLanguage : DEFAULT_CAPTION_SETTINGS.outputLanguage,
     prefix: PREFIX_STYLES.find((style) => style === prefix) ?? DEFAULT_CAPTION_SETTINGS.prefix,
     streamWords: typeof streamWords === 'boolean' ? streamWords : DEFAULT_CAPTION_SETTINGS.streamWords,
+    position: BOX_POSITIONS.find((spot) => spot === position) ?? DEFAULT_CAPTION_SETTINGS.position,
     signedIn: signedIn === true,
   };
 }
