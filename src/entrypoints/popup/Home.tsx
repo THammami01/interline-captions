@@ -20,19 +20,15 @@ export function Home({ account, version, onSignIn, onSignOut, onOpenSettings }: 
             <span className="account-email" title={account.email}>
               {account.email}
             </span>
-            <span className="badge">No plan</span>
+            <span className="badge">Free</span>
             <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
               <LogOut size={14} />
             </button>
           </div>
           <section className="card">
-            <h2 className="card-title">Subscribe to start translating</h2>
-            <p>Choose Standard or Premium to get dual captions on every YouTube video.</p>
+            <h2 className="card-title">Dual captions are on</h2>
+            <p>Turn on captions (CC) in any YouTube video to see them in two languages.</p>
           </section>
-          {/* Mock: there are no plans to view. */}
-          <button type="button" className="button button-primary">
-            View plans — from $9.99/mo
-          </button>
         </>
       ) : (
         <>

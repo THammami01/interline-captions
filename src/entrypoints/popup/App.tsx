@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
-import { account as accountItem, type Account } from '@/lib/storage';
+import { isCodeAlive } from '@/lib/auth';
+import {
+  account as accountItem,
+  pendingSignIn as pendingItem,
+  signInRequested,
+  type Account,
+  type PendingSignIn,
+} from '@/lib/storage';
 import { Home } from './Home';
 import { loadSettings, Settings, type SettingsValues } from './Settings';
 import { CodeStep, EmailStep } from './SignIn';
@@ -23,10 +30,31 @@ function extensionVersion(): string {
 export function App() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [view, setView] = useState<View>('home');
+  /** The email typed in the sign-in form. */
   const [email, setEmail] = useState('');
+  const [pending, setPending] = useState<PendingSignIn | null>(null);
 
   useEffect(() => {
-    void Promise.all([accountItem.get(), loadSettings()]).then(([account, settings]) => setLoaded({ account, settings }));
+    void (async () => {
+      const [account, settings, savedPending, requested] = await Promise.all([
+        accountItem.get(),
+        loadSettings(),
+        pendingItem.get(),
+        signInRequested.get(),
+      ]);
+      if (requested) void signInRequested.set(false);
+      if (!account) {
+        // Back from reading the email: carry on at the code.
+        if (savedPending && isCodeAlive(savedPending.sentAt)) {
+          setPending(savedPending);
+          setEmail(savedPending.email);
+          setView('code');
+        } else if (requested) {
+          setView('email'); // opened by the button on a video
+        }
+      }
+      setLoaded({ account, settings });
+    })();
   }, []);
 
   if (!loaded) return null;
@@ -36,25 +64,35 @@ export function App() {
     setLoaded((current) => current && { ...current, account });
   }
 
+  async function savePending(next: PendingSignIn | null) {
+    await pendingItem.set(next);
+    setPending(next);
+  }
+
   switch (view) {
     case 'email':
       return (
         <EmailStep
           initialEmail={email}
           onBack={() => setView('home')}
-          onCodeSent={(sentTo) => {
+          onCodeSent={async (sentTo) => {
             setEmail(sentTo);
+            await savePending({ email: sentTo, sentAt: Date.now() });
             setView('code');
           }}
         />
       );
     case 'code':
+      if (!pending) return null;
       return (
         <CodeStep
-          email={email}
+          email={pending.email}
+          sentAt={pending.sentAt}
           onBack={() => setView('email')}
+          onResent={(sentAt) => void savePending({ email: pending.email, sentAt })}
           onVerified={async () => {
-            await setAccount({ email });
+            await setAccount({ email: pending.email });
+            await savePending(null);
             setView('home');
           }}
         />

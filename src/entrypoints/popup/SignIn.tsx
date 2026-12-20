@@ -1,13 +1,7 @@
 import { Mail } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CODE_LENGTH, isValidEmail, normalizeEmail, resendWaitSeconds, sendCode, verifyCode } from '@/lib/auth';
 import { BackHeader } from './ui';
-
-// Mocked sign-in: nothing is sent anywhere. Any valid-looking email and any
-// six digits are accepted, after a short pause so the buttons' busy states show.
-const MOCK_DELAY_MS = 600;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const pause = () => new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
 
 interface EmailStepProps {
   initialEmail: string;
@@ -18,14 +12,23 @@ interface EmailStepProps {
 export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) {
   const [email, setEmail] = useState(initialEmail);
   const [sending, setSending] = useState(false);
-  const valid = EMAIL_PATTERN.test(email.trim());
+  const [error, setError] = useState('');
+  const valid = isValidEmail(email);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!valid || sending) return;
     setSending(true);
-    await pause();
-    onCodeSent(email.trim());
+    setError('');
+    const address = normalizeEmail(email);
+    try {
+      await sendCode(address);
+    } catch {
+      setSending(false);
+      setError("Couldn't send the code. Try again.");
+      return;
+    }
+    onCodeSent(address);
   }
 
   return (
@@ -46,6 +49,11 @@ export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) 
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" className="button button-primary" disabled={!valid || sending}>
           {sending ? 'Sending…' : 'Send code'}
         </button>
@@ -56,26 +64,57 @@ export function EmailStep({ initialEmail, onBack, onCodeSent }: EmailStepProps) 
 
 interface CodeStepProps {
   email: string;
+  /** When the last code was sent, in ms since the epoch. */
+  sentAt: number;
   onBack: () => void;
+  onResent: (sentAt: number) => void;
   onVerified: () => void;
 }
 
-export function CodeStep({ email, onBack, onVerified }: CodeStepProps) {
+export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeStepProps) {
   const [code, setCode] = useState('');
   const [verifying, setVerifying] = useState(false);
-  const [resent, setResent] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState('');
+  const resendWait = useResendWait(sentAt);
+  const input = useRef<HTMLInputElement>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (code.length !== 6 || verifying) return;
+    if (code.length !== CODE_LENGTH || verifying) return;
     setVerifying(true);
-    await pause();
-    onVerified();
+    setError('');
+    let verified: boolean;
+    try {
+      verified = await verifyCode(email, code);
+    } catch {
+      setVerifying(false);
+      setError("Couldn't check the code. Try again.");
+      return;
+    }
+    if (verified) {
+      onVerified();
+      return;
+    }
+    setVerifying(false);
+    setError("That code didn't work. Try again.");
+    // After the re-render that enables the input again.
+    setTimeout(() => input.current?.select());
   }
 
-  function resend() {
-    setResent(true);
-    setTimeout(() => setResent(false), 2000);
+  async function resend() {
+    if (resendWait > 0 || resending) return;
+    setResending(true);
+    setError('');
+    try {
+      await sendCode(email);
+      setCode('');
+      onResent(Date.now());
+    } catch {
+      setError("Couldn't send a new code. Try again.");
+    } finally {
+      setResending(false);
+    }
   }
 
   return (
@@ -89,23 +128,50 @@ export function CodeStep({ email, onBack, onVerified }: CodeStepProps) {
       </div>
       <form className="form" onSubmit={submit}>
         <input
+          ref={input}
           className="input input-code"
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder="000000"
           aria-label="6-digit code"
-          maxLength={6}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'code-error' : undefined}
+          maxLength={CODE_LENGTH}
           autoFocus
+          disabled={verifying}
           value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+          onChange={(event) => {
+            setCode(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH));
+            setError('');
+          }}
         />
-        <button type="submit" className="button button-primary" disabled={code.length !== 6 || verifying}>
+        {error && (
+          <p id="code-error" className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="button button-primary" disabled={code.length !== CODE_LENGTH || verifying}>
           {verifying ? 'Verifying…' : 'Verify'}
         </button>
       </form>
-      <button type="button" className="text-button" onClick={resend} disabled={resent}>
-        {resent ? 'Code sent' : 'Resend code'}
+      <button type="button" className="text-button" onClick={resend} disabled={resendWait > 0 || resending}>
+        {resending ? 'Sending…' : resendWait > 0 ? `Resend code in ${resendWait}s` : 'Resend code'}
       </button>
     </main>
   );
+}
+
+/** Seconds until another code can be sent, counting down. */
+function useResendWait(sentAt: number): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      if (resendWaitSeconds(sentAt, time) === 0) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [sentAt]);
+  return resendWaitSeconds(sentAt, now);
 }

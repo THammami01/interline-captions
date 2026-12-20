@@ -1,6 +1,6 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { DEFAULT_CAPTION_SETTINGS, SETTINGS_ATTRIBUTE, SETTINGS_EVENT, type CaptionSettings } from '@/lib/bridge';
-import { outputLanguage, prefixStyle, streamWords, type StoredItem } from '@/lib/storage';
+import { account, outputLanguage, prefixStyle, streamWords, type StoredItem } from '@/lib/storage';
 
 // Passes the caption settings from extension storage to the caption hook in
 // YouTube's page, now and whenever they are changed in the popup.
@@ -16,18 +16,19 @@ export default defineContentScript({
       document.documentElement.setAttribute(SETTINGS_ATTRIBUTE, JSON.stringify(settings));
       document.dispatchEvent(new CustomEvent(SETTINGS_EVENT));
     };
-    const follow = async <K extends keyof CaptionSettings>(key: K, item: StoredItem<CaptionSettings[K]>) => {
+    const follow = async <T,>(item: StoredItem<T>, apply: (value: T) => void) => {
       item.watch((value) => {
-        settings[key] = value;
+        apply(value);
         publish();
       });
-      settings[key] = await item.get();
+      apply(await item.get());
     };
 
     await Promise.all([
-      follow('outputLanguage', outputLanguage),
-      follow('prefix', prefixStyle),
-      follow('streamWords', streamWords),
+      follow(outputLanguage, (value) => (settings.outputLanguage = value)),
+      follow(prefixStyle, (value) => (settings.prefix = value)),
+      follow(streamWords, (value) => (settings.streamWords = value)),
+      follow(account, (value) => (settings.signedIn = value !== null)),
     ]);
     loaded = true;
     publish();

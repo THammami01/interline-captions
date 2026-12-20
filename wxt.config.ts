@@ -1,5 +1,15 @@
 import { defineConfig } from 'wxt';
 
+/**
+ * The popup's font, copied for the sign-in button on YouTube's player. The
+ * popup bundles its own copy; a content script can only point the page at a
+ * file of the extension's.
+ */
+const BUTTON_FONT = {
+  source: 'node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
+  path: 'fonts/jetbrains-mono.woff2',
+};
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   srcDir: 'src',
@@ -14,5 +24,14 @@ export default defineConfig({
     name: 'Dualine',
     description: "Original and translated captions together, inside YouTube's own caption box.",
     permissions: ['storage'],
+    web_accessible_resources: [{ resources: [BUTTON_FONT.path], matches: ['https://www.youtube.com/*'] }],
+  },
+  hooks: {
+    'build:publicAssets': (wxt, files) => {
+      files.push({ absoluteSrc: `${wxt.config.root}/${BUTTON_FONT.source}`, relativeDest: BUTTON_FONT.path });
+    },
+    'prepare:publicPaths': (_wxt, paths) => {
+      paths.push(BUTTON_FONT.path);
+    },
   },
 });

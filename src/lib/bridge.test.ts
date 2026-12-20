@@ -3,7 +3,7 @@ import { DEFAULT_CAPTION_SETTINGS, parseCaptionSettings } from './bridge';
 
 describe('parseCaptionSettings', () => {
   it('reads what the bridge writes', () => {
-    const settings = { outputLanguage: 'fr', prefix: 'dash', streamWords: false };
+    const settings = { outputLanguage: 'fr', prefix: 'dash', streamWords: false, signedIn: true };
     expect(parseCaptionSettings(JSON.stringify(settings))).toEqual(settings);
   });
 
@@ -11,6 +11,13 @@ describe('parseCaptionSettings', () => {
     expect(parseCaptionSettings('{"outputLanguage":"","prefix":"stars"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"outputLanguage":7,"streamWords":"no"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{}')).toEqual(DEFAULT_CAPTION_SETTINGS);
+  });
+
+  it('counts as signed in only when the bridge says so', () => {
+    expect(DEFAULT_CAPTION_SETTINGS.signedIn).toBe(false);
+    expect(parseCaptionSettings('{"signedIn":"yes"}')?.signedIn).toBe(false);
+    expect(parseCaptionSettings('{"signedIn":1}')?.signedIn).toBe(false);
+    expect(parseCaptionSettings('{"signedIn":true}')?.signedIn).toBe(true);
   });
 
   it('returns null while there is nothing readable', () => {
