@@ -71,6 +71,46 @@ export function ToggleRow({ label, info, checked, onChange }: ToggleRowProps) {
   );
 }
 
+export interface Choice<T extends string> {
+  value: T;
+  /** What the button shows. */
+  label: string;
+  /** What it means, for the tooltip and screen readers. */
+  description: string;
+}
+
+interface ChoiceRowProps<T extends string> {
+  label: string;
+  choices: Choice<T>[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+/** A setting with a few options side by side; the chosen one is blue, like a toggle that's on. */
+export function ChoiceRow<T extends string>({ label, choices, value, onChange }: ChoiceRowProps<T>) {
+  return (
+    <div className="toggle-row">
+      <span className="toggle-label">{label}</span>
+      <div className="choices" role="radiogroup" aria-label={label}>
+        {choices.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            role="radio"
+            aria-checked={choice.value === value}
+            aria-label={choice.description}
+            title={choice.description}
+            className="choice"
+            onClick={() => onChange(choice.value)}
+          >
+            {choice.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface SliderProps {
   label: string;
   value: number;

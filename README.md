@@ -25,10 +25,10 @@ While working on it, `npm run dev` keeps `.output/chrome-mv3-dev` up to date; lo
   player asks for a caption track (`/api/timedtext`, `fmt=json3`), the hook downloads that track twice,
   as is and translated by YouTube (`tlang`), merges the two (`src/lib/captions/merge.ts`) and hands the
   result to the player, which renders it like any other track.
-- `src/entrypoints/youtube-bridge.content.ts` passes the output language from extension storage to the
-  page, and the hook reloads the captions when it changes.
-- `src/entrypoints/popup/` is the React popup. Sign-in and every setting except **Output language** are
-  mock-ups: nothing is sent anywhere.
+- `src/entrypoints/youtube-bridge.content.ts` passes the caption settings (output language, line
+  prefix) from extension storage to the page, and the hook reloads the captions when they change.
+- `src/entrypoints/popup/` is the React popup. Sign-in and every setting except **Output language** and
+  **Line prefix** are mock-ups: nothing is sent anywhere.
 
 What you see:
 
@@ -36,9 +36,11 @@ What you see:
 - **Auto-generated captions** grow word by word with YouTube's word timings. YouTube does not time the
   words of its translation, so that line grows at the same pace and both lines finish together. A
   finished pair stays up at least 0.8 s before the next one replaces it.
+- Each line starts with its language (`[DE]`), a dash or nothing, as picked under **Settings → Line
+  prefix**.
 - The track picked in YouTube's CC menu is the original. If it is already in the output language,
   YouTube's own captions show unchanged.
-- Changing the language reloads the captions in open YouTube tabs; YouTube briefly shows its
+- Changing a setting reloads the captions in open YouTube tabs; YouTube briefly shows its
   track-name banner, as it does whenever captions load.
 
 ## Scripts

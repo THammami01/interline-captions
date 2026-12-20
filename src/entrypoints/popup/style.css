@@ -426,6 +426,35 @@ button {
   translate: 10px 0;
 }
 
+/* Options side by side, sharing their borders; the chosen one is blue like a toggle that's on. */
+.choices {
+  display: flex;
+}
+
+.choice {
+  min-width: 32px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  line-height: 18px;
+}
+
+.choice + .choice {
+  margin-left: -1px;
+}
+
+.choice:hover {
+  background: var(--panel);
+}
+
+.choice[aria-checked='true'] {
+  position: relative; /* its blue edge covers the neighbours' grey one */
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
 .group {
   display: flex;
   flex-direction: column;

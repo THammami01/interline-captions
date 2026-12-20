@@ -1,3 +1,8 @@
+/** What goes in front of each caption line: its language ("[DE] "), a dash ("- ") or nothing. */
+export type PrefixStyle = 'tag' | 'dash' | 'none';
+export const PREFIX_STYLES: readonly PrefixStyle[] = ['tag', 'dash', 'none'];
+export const DEFAULT_PREFIX_STYLE: PrefixStyle = 'tag';
+
 export type BoxPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export interface TextStyle {
@@ -14,7 +19,7 @@ export interface CaptionBox {
   horizontalMargin: number;
 }
 
-/** Everything on the settings screen except the output language. Mocked: stored, never applied. */
+/** The settings screen's mock-ups: stored, never applied. */
 export interface MockSettings {
   showCaptions: boolean;
   showOriginal: boolean;

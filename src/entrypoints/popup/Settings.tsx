@@ -1,5 +1,6 @@
 import { ChevronDown, Mail } from 'lucide-react';
 import { useState } from 'react';
+import { languageTag } from '@/lib/captions/language';
 import { LANGUAGES } from '@/lib/languages';
 import {
   BOX_BACKGROUNDS,
@@ -7,24 +8,33 @@ import {
   TEXT_COLORS,
   type CaptionBox,
   type MockSettings,
+  type PrefixStyle,
   type TextStyle,
 } from '@/lib/settings';
-import { mockSettings, outputLanguage } from '@/lib/storage';
-import { BackHeader, Group, PositionPicker, SectionLabel, Slider, Swatches, ToggleRow } from './ui';
+import { mockSettings, outputLanguage, prefixStyle } from '@/lib/storage';
+import { BackHeader, ChoiceRow, Group, PositionPicker, SectionLabel, Slider, Swatches, ToggleRow } from './ui';
 
 interface SettingsProps {
   initialLanguage: string;
+  initialPrefix: PrefixStyle;
   initialSettings: MockSettings;
   onBack: () => void;
 }
 
-export function Settings({ initialLanguage, initialSettings, onBack }: SettingsProps) {
+export function Settings({ initialLanguage, initialPrefix, initialSettings, onBack }: SettingsProps) {
   const [language, setLanguage] = useState(initialLanguage);
+  const [prefix, setPrefix] = useState(initialPrefix);
   const [settings, setSettings] = useState(initialSettings);
 
+  // Open YouTube tabs pick up these two immediately.
   function chooseLanguage(code: string) {
     setLanguage(code);
-    void outputLanguage.set(code); // YouTube tabs pick this up immediately.
+    void outputLanguage.set(code);
+  }
+
+  function choosePrefix(style: PrefixStyle) {
+    setPrefix(style);
+    void prefixStyle.set(style);
   }
 
   function update(next: MockSettings) {
@@ -52,6 +62,16 @@ export function Settings({ initialLanguage, initialSettings, onBack }: SettingsP
           <ChevronDown size={14} />
         </label>
         <div>
+          <ChoiceRow
+            label="Line prefix"
+            choices={[
+              { value: 'tag', label: `[${languageTag(language)}]`, description: `Language code, like [${languageTag(language)}]` },
+              { value: 'dash', label: '-', description: 'Dash' },
+              { value: 'none', label: 'None', description: 'No prefix' },
+            ]}
+            value={prefix}
+            onChange={choosePrefix}
+          />
           <ToggleRow
             label="Show captions"
             checked={settings.showCaptions}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './__fixtures__/kurzgesagt-ki.json';
 import { eventEnd, textEvents, type Json3 } from './json3';
-import { isSameLanguage, languageTags } from './language';
+import { isSameLanguage, languageTag, languageTags } from './language';
 import { hasWordTiming, mergeTracks } from './merge';
 import { cleanText, createRevealer } from './text';
 
@@ -79,6 +79,8 @@ describe('language', () => {
   });
 
   it('builds the line tags', () => {
+    expect(languageTag('de')).toBe('DE');
+    expect(languageTag('iw')).toBe('HE');
     expect(languageTags('de', 'en')).toEqual({ source: 'DE', target: 'EN' });
     expect(languageTags('iw', 'en')).toEqual({ source: 'HE', target: 'EN' });
     expect(languageTags('pt-BR', 'en')).toEqual({ source: 'PT', target: 'EN' });
@@ -170,5 +172,30 @@ describe('mergeTracks: auto-generated captions', () => {
     expect(captions.every((e) => e.wWinId === 1 && e.wpWinPosId === undefined && e.aAppend === undefined)).toBe(true);
     expect(merged.wpWinPositions?.[1]).toEqual({ apPoint: 6, ahHorPos: 20, avVerPos: 100 });
     expect(merged.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+  });
+});
+
+describe('mergeTracks: line prefix', () => {
+  it('starts each line with a dash instead of the language', () => {
+    const uploaded = mergeTracks(manDe, manEn, { ...options, prefix: 'dash' });
+    expect(uploaded.events[0]?.segs).toEqual([
+      {
+        utf8:
+          '- Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.\n' +
+          '- The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
+      },
+    ]);
+    const auto = mergeTracks(asrDe, asrEn, { ...options, prefix: 'dash' });
+    expect(shownAt(auto, 7600)).toBe('- dran oder hole ihn dir direkt im Shop.\n- tuned or get it directly from the shop.');
+  });
+
+  it('can show the lines without a prefix', () => {
+    const uploaded = mergeTracks(manDe, manEn, { ...options, prefix: 'none' });
+    expect(shownAt(uploaded, 120)).toBe(
+      'Der 1227 Human Eror Calendar ist endlich da. Bleib dran oder hol ihn dir direkt im Shop.\n' +
+        'The 1227 Human Eror Calendar is finally here. Stay tuned or get it directly from the shop.',
+    );
+    const auto = mergeTracks(asrDe, asrEn, { ...options, prefix: 'none' });
+    expect(shownAt(auto, 2600)).toBe('Human Era\nHuman Era');
   });
 });

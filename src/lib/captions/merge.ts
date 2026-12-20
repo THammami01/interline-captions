@@ -1,3 +1,4 @@
+import type { PrefixStyle } from '../settings';
 import { eventEnd, textEvents, type Json3, type Json3Event } from './json3';
 import { cleanText, createRevealer, joinText } from './text';
 
@@ -6,6 +7,8 @@ export interface MergeOptions {
   sourceTag: string;
   /** Tag for the translation, e.g. "EN". */
   targetTag: string;
+  /** What goes in front of each line: the tags (the default), a dash or nothing. */
+  prefix?: PrefixStyle;
   /** Language code of the translation, used to split it into words. */
   targetLocale?: string;
   /**
@@ -25,7 +28,8 @@ const WINDOW_ID = 1;
 
 /**
  * Combines the original track and YouTube's translation of it into one track
- * whose captions read "[DE] original" / "[EN] translation".
+ * whose captions read "[DE] original" / "[EN] translation" (or "- original" /
+ * "- translation", or the two lines alone, depending on `options.prefix`).
  */
 export function mergeTracks(original: Json3, translated: Json3, options: MergeOptions): Json3 {
   return hasWordTiming(original)
@@ -38,10 +42,17 @@ export function hasWordTiming(track: Json3): boolean {
   return textEvents(track).some((event) => event.segs.some((seg) => (seg.tOffsetMs ?? 0) > 0));
 }
 
+/** The start of a caption line: "[DE] ", "- " or nothing. */
+function linePrefix(prefix: PrefixStyle | undefined, tag: string): string {
+  if (prefix === 'dash') return '- ';
+  if (prefix === 'none') return '';
+  return `[${tag}] `;
+}
+
 export function formatDual(options: MergeOptions, original: string, translation: string): string {
   const lines: string[] = [];
-  if (original) lines.push(`[${options.sourceTag}] ${original}`);
-  if (translation) lines.push(`[${options.targetTag}] ${translation}`);
+  if (original) lines.push(linePrefix(options.prefix, options.sourceTag) + original);
+  if (translation) lines.push(linePrefix(options.prefix, options.targetTag) + translation);
   return lines.join('\n');
 }
 

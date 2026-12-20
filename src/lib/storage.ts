@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_OUTPUT_LANGUAGE } from './bridge';
-import { DEFAULT_SETTINGS, type MockSettings } from './settings';
+import { DEFAULT_PREFIX_STYLE, DEFAULT_SETTINGS, type MockSettings, type PrefixStyle } from './settings';
 
 export interface StoredItem<T> {
   get(): Promise<T>;
@@ -47,8 +47,11 @@ function defineItem<T>(key: string, fallback: T): StoredItem<T> {
   };
 }
 
-/** The one real setting: which language the second caption line is in. */
+/** Which language the second caption line is in. */
 export const outputLanguage = defineItem('outputLanguage', DEFAULT_OUTPUT_LANGUAGE);
+
+/** What goes in front of each caption line. */
+export const prefixStyle = defineItem<PrefixStyle>('prefixStyle', DEFAULT_PREFIX_STYLE);
 
 export interface Account {
   email: string;

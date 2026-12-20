@@ -21,13 +21,15 @@ export interface LanguageTags {
   target: string;
 }
 
+/** The short tag for a language, e.g. "DE" for "de" or "HE" for "iw". */
+export function languageTag(code: string): string {
+  const normalized = normalizeLanguage(code);
+  return (normalized === 'iw' ? 'he' : (normalized.split('-')[0] ?? normalized)).toUpperCase();
+}
+
 /** The tags in front of each line, e.g. "DE" and "EN". */
 export function languageTags(source: string, target: string): LanguageTags {
-  const short = (code: string) => {
-    const normalized = normalizeLanguage(code);
-    return (normalized === 'iw' ? 'he' : (normalized.split('-')[0] ?? normalized)).toUpperCase();
-  };
-  const tags = { source: short(source), target: short(target) };
+  const tags = { source: languageTag(source), target: languageTag(target) };
   if (tags.source === tags.target) {
     // e.g. Simplified and Traditional Chinese: keep the script so the lines differ.
     return { source: normalizeLanguage(source).toUpperCase(), target: normalizeLanguage(target).toUpperCase() };

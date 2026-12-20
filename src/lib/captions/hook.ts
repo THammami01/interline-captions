@@ -1,4 +1,10 @@
-import { DEFAULT_OUTPUT_LANGUAGE, LANGUAGE_ATTRIBUTE, LANGUAGE_EVENT } from '../bridge';
+import {
+  DEFAULT_CAPTION_SETTINGS,
+  parseCaptionSettings,
+  SETTINGS_ATTRIBUTE,
+  SETTINGS_EVENT,
+  type CaptionSettings,
+} from '../bridge';
 import { isJson3, type Json3 } from './json3';
 import { isSameLanguage, languageTags } from './language';
 import { mergeTracks } from './merge';
@@ -15,12 +21,17 @@ import { mergeTracks } from './merge';
  */
 
 const LOG_PREFIX = '[Dualine]';
-/** How long a caption request waits for the bridge to report the output language. */
-const LANGUAGE_WAIT_MS = 1500;
+/** How long a caption request waits for the bridge to report the settings. */
+const SETTINGS_WAIT_MS = 1500;
 const FETCH_TIMEOUT_MS = 10_000;
 const CACHE_SIZE = 16;
 
 type Build = (url: URL) => Promise<string | null>;
+
+interface TrackPair {
+  original: Json3;
+  translated: Json3;
+}
 
 interface PlayerElement extends HTMLElement {
   getOption?(module: string, option: string): unknown;
@@ -32,12 +43,12 @@ export function installCaptionHook(): void {
   if (page.__dualineCaptionHook) return;
   page.__dualineCaptionHook = true;
 
-  const language = watchOutputLanguage();
-  const build = createTrackBuilder(language.get);
+  const settings = watchSettings();
+  const build = createTrackBuilder(settings.get);
   hookXhr(build);
   hookFetch(build);
-  // Captions already on screen were built for the previous language.
-  language.onChange(reloadCaptions);
+  // Captions already on screen were built with the previous settings.
+  settings.onChange(reloadCaptions);
 }
 
 /** Returns the caption URL if this request is the player asking for a json3 track. */
@@ -53,39 +64,43 @@ export function parseCaptionUrl(raw: string, base: string): URL | null {
   return url;
 }
 
-function watchOutputLanguage() {
+function watchSettings() {
   // The bridge content script sets the attribute, then fires the event.
   const root = document.documentElement;
-  const read = () => root.getAttribute(LANGUAGE_ATTRIBUTE);
-  let current = read();
-  const listeners = new Set<(language: string) => void>();
+  let raw = root.getAttribute(SETTINGS_ATTRIBUTE);
+  let current = parseCaptionSettings(raw);
+  const listeners = new Set<() => void>();
 
-  document.addEventListener(LANGUAGE_EVENT, () => {
-    const next = read();
-    if (!next || next === current) return;
+  document.addEventListener(SETTINGS_EVENT, () => {
+    const nextRaw = root.getAttribute(SETTINGS_ATTRIBUTE);
+    const next = parseCaptionSettings(nextRaw);
+    if (!next || nextRaw === raw) return;
+    raw = nextRaw;
     current = next;
-    listeners.forEach((listener) => listener(next));
+    listeners.forEach((listener) => listener());
   });
 
   return {
-    async get(): Promise<string> {
+    async get(): Promise<CaptionSettings> {
       if (current) return current;
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, LANGUAGE_WAIT_MS);
-        document.addEventListener(LANGUAGE_EVENT, () => (clearTimeout(timer), resolve()), { once: true });
+        const timer = setTimeout(resolve, SETTINGS_WAIT_MS);
+        document.addEventListener(SETTINGS_EVENT, () => (clearTimeout(timer), resolve()), { once: true });
       });
-      return current ?? read() ?? DEFAULT_OUTPUT_LANGUAGE;
+      return current ?? DEFAULT_CAPTION_SETTINGS;
     },
-    onChange(listener: (language: string) => void) {
+    onChange(listener: () => void) {
       listeners.add(listener);
     },
   };
 }
 
-function createTrackBuilder(getLanguage: () => Promise<string>): Build {
+function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build {
   // Captured before hookFetch replaces window.fetch, so these requests skip the hook.
   const fetchDirect = window.fetch.bind(window);
-  const cache = new Map<string, Promise<string | null>>();
+  // Downloads are kept rather than merged tracks, so a change of settings
+  // merges them again without downloading anything.
+  const downloads = new Map<string, Promise<TrackPair | null>>();
 
   async function fetchTrack(url: URL): Promise<Json3 | null> {
     const controller = new AbortController();
@@ -104,19 +119,17 @@ function createTrackBuilder(getLanguage: () => Promise<string>): Build {
     }
   }
 
-  async function merge(originalUrl: URL, translatedUrl: URL, source: string, target: string): Promise<string | null> {
+  async function fetchPair(originalUrl: URL, translatedUrl: URL): Promise<TrackPair | null> {
     const [original, translated] = await Promise.all([fetchTrack(originalUrl), fetchTrack(translatedUrl)]);
-    if (!original || !translated) return null;
-    const tags = languageTags(source, target);
-    const merged = mergeTracks(original, translated, { sourceTag: tags.source, targetTag: tags.target, targetLocale: target });
-    return JSON.stringify(merged);
+    return original && translated ? { original, translated } : null;
   }
 
   /** The merged track as JSON, or null to let the player's request through untouched. */
   const build: Build = async (requestUrl) => {
     try {
+      const settings = await getSettings();
       const source = requestUrl.searchParams.get('lang') ?? '';
-      const target = await getLanguage();
+      const target = settings.outputLanguage;
       if (isSameLanguage(source, target)) return null;
 
       // The track the player asked for may itself be a YouTube auto-translation
@@ -127,15 +140,26 @@ function createTrackBuilder(getLanguage: () => Promise<string>): Build {
       translatedUrl.searchParams.set('tlang', target);
 
       const key = `${originalUrl.href}#${target}`;
-      let pending = cache.get(key);
+      let pending = downloads.get(key);
       if (!pending) {
-        pending = merge(originalUrl, translatedUrl, source, target);
-        cache.set(key, pending);
-        if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
+        pending = fetchPair(originalUrl, translatedUrl);
+        downloads.set(key, pending);
+        if (downloads.size > CACHE_SIZE) downloads.delete(downloads.keys().next().value!);
       }
-      const merged = await pending;
-      if (merged === null) cache.delete(key); // try again next time
-      return merged;
+      const tracks = await pending;
+      if (!tracks) {
+        if (downloads.get(key) === pending) downloads.delete(key); // try again next time
+        return null;
+      }
+
+      const tags = languageTags(source, target);
+      const merged = mergeTracks(tracks.original, tracks.translated, {
+        sourceTag: tags.source,
+        targetTag: tags.target,
+        targetLocale: target,
+        prefix: settings.prefix,
+      });
+      return JSON.stringify(merged);
     } catch (error) {
       console.warn(LOG_PREFIX, 'Could not combine captions; showing YouTube’s own.', error);
       return null;
