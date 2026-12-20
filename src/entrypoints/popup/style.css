@@ -457,6 +457,15 @@ button {
   cursor: default;
 }
 
+/*
+ * A line above each setting, so one separates every pair and the first from
+ * the languages. The rows' own space around their labels pads the lines; full
+ * dividers with gaps would push the page past the popup's 600px.
+ */
+.settings-list > .setting {
+  border-top: 1px solid var(--border);
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
@@ -464,16 +473,16 @@ button {
   height: 28px;
 }
 
-.toggle-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+/* What a setting does: small type tucked under its row, with room before the next one. */
+.setting-description {
+  margin: -5px 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
 }
 
-.info {
-  display: inline-grid;
-  color: var(--muted);
-  cursor: help;
+.setting:last-child .setting-description {
+  margin-bottom: 0;
 }
 
 /* A 24x14 frame; the 12px knob sits inside its 1px edge. */

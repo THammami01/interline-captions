@@ -176,10 +176,10 @@ export function Settings({ initial, onBack }: SettingsProps) {
             Add language
           </button>
         )}
-        <div>
+        <div className="settings-list">
           <ToggleRow
             label="Show YouTube's CC language"
-            info="Also shows the captions picked in YouTube's CC menu (the video's own language or an auto-translation) as the last line, unless that language is selected above."
+            description="Shown last, unless it's selected above."
             checked={showCc}
             onChange={chooseShowCc}
           />
@@ -195,7 +195,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
           />
           <ChoiceRow
             label="Text direction"
-            info="LTR or RTL makes every line read that way. Default leaves it to YouTube, which shows every line right to left while the CC menu is set to a right-to-left language, such as Arabic or Hebrew."
+            description="Default: RTL only for an RTL CC language."
             choices={[
               { value: 'default', label: 'Default', description: 'As YouTube shows it' },
               { value: 'ltr', label: 'LTR', description: 'Left to right' },
@@ -206,7 +206,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
           />
           <ToggleRow
             label="Stream words"
-            info="Captions appear word by word as they're spoken. Off: each line appears whole. Has no effect either way when YouTube doesn't stream the video's captions word by word."
+            description="No effect if YouTube doesn't stream them."
             checked={stream}
             onChange={chooseStream}
           />

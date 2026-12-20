@@ -1,5 +1,5 @@
-import { ArrowLeft, Info } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
 import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
@@ -52,30 +52,35 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 
 interface ToggleRowProps {
   label: string;
-  info?: string;
+  /** What the setting does, in small type under it. */
+  description?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }
 
-/** A setting's name, with an (i) that shows `info` when there is some. */
-function RowLabel({ label, info }: { label: string; info?: string }) {
-  return (
-    <span className="toggle-label">
-      {label}
-      {info && (
-        <span className="info" title={info} aria-label={info}>
-          <Info size={15} fill="currentColor" stroke="#fff" strokeWidth={2.5} />
-        </span>
-      )}
-    </span>
-  );
+/** What a setting does, under its row. Its control names it for screen readers by `id`. */
+function SettingDescription({ id, children }: { id: string; children?: string }) {
+  return children ? (
+    <p id={id} className="setting-description">
+      {children}
+    </p>
+  ) : null;
 }
 
-export function ToggleRow({ label, info, checked, onChange }: ToggleRowProps) {
+export function ToggleRow({ label, description, checked, onChange }: ToggleRowProps) {
+  const descriptionId = useId();
   return (
-    <div className="toggle-row">
-      <RowLabel label={label} info={info} />
-      <Toggle label={label} checked={checked} onChange={onChange} />
+    <div className="setting">
+      <div className="toggle-row">
+        <span>{label}</span>
+        <Toggle
+          label={label}
+          describedBy={description ? descriptionId : undefined}
+          checked={checked}
+          onChange={onChange}
+        />
+      </div>
+      <SettingDescription id={descriptionId}>{description}</SettingDescription>
     </div>
   );
 }
@@ -83,17 +88,20 @@ export function ToggleRow({ label, info, checked, onChange }: ToggleRowProps) {
 interface ToggleProps {
   /** What it switches on and off, for screen readers. */
   label: string;
+  /** The id of text that says more about it, for screen readers. */
+  describedBy?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }
 
-export function Toggle({ label, checked, onChange }: ToggleProps) {
+export function Toggle({ label, describedBy, checked, onChange }: ToggleProps) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      aria-describedby={describedBy}
       className="toggle"
       onClick={() => onChange(!checked)}
     />
@@ -110,33 +118,43 @@ export interface Choice<T extends string> {
 
 interface ChoiceRowProps<T extends string> {
   label: string;
-  info?: string;
+  /** What the setting does, in small type under it. */
+  description?: string;
   choices: Choice<T>[];
   value: T;
   onChange: (value: T) => void;
 }
 
 /** A setting with a few options side by side; the chosen one is blue, like a toggle that's on. */
-export function ChoiceRow<T extends string>({ label, info, choices, value, onChange }: ChoiceRowProps<T>) {
+export function ChoiceRow<T extends string>({ label, description, choices, value, onChange }: ChoiceRowProps<T>) {
+  const descriptionId = useId();
   return (
-    <div className="toggle-row">
-      <RowLabel label={label} info={info} />
-      <div className="choices" role="radiogroup" aria-label={label}>
-        {choices.map((choice) => (
-          <button
-            key={choice.value}
-            type="button"
-            role="radio"
-            aria-checked={choice.value === value}
-            aria-label={choice.description}
-            title={choice.description}
-            className="choice"
-            onClick={() => onChange(choice.value)}
-          >
-            {choice.label}
-          </button>
-        ))}
+    <div className="setting">
+      <div className="toggle-row">
+        <span>{label}</span>
+        <div
+          className="choices"
+          role="radiogroup"
+          aria-label={label}
+          aria-describedby={description ? descriptionId : undefined}
+        >
+          {choices.map((choice) => (
+            <button
+              key={choice.value}
+              type="button"
+              role="radio"
+              aria-checked={choice.value === value}
+              aria-label={choice.description}
+              title={choice.description}
+              className="choice"
+              onClick={() => onChange(choice.value)}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
       </div>
+      <SettingDescription id={descriptionId}>{description}</SettingDescription>
     </div>
   );
 }
