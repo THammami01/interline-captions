@@ -66,13 +66,11 @@ What you see:
   **Default** leaves it to YouTube, which shows every line right to left while the CC menu is set to
   a right-to-left language, and left to right otherwise. The direction is the same for every line,
   so a line in the other direction shows its tag and end punctuation on the other side.
-  Auto-generated captions in the middle read right to left from a fixed right edge, a fifth of the
-  way in, mirroring YouTube's left edge.
 - **Settings → Caption position** moves the captions to a corner or to the middle of the top or
-  bottom edge. Bottom centre, the default, leaves them where YouTube puts them. Text lines up with its
-  side of the video, so on the right a streaming line grows leftward. Auto-generated captions in the
-  middle keep the fixed left edge YouTube gives its own, about a fifth of the way in (nearer the edge
-  when captions are enlarged), and grow rightward.
+  bottom edge. Text lines up with its side of the video, so on the right a streaming line grows
+  leftward. In the middle every line is centred, so a streaming line re-centres as each word arrives.
+  Uploaded captions at bottom centre, the default, stay where the video puts them. Auto-generated
+  ones are centred there too, where YouTube puts its own a fifth of the way in from the left.
 - The track picked in YouTube's CC menu is the original every line is made from; an auto-translation
   picked there only sets the language of the CC line. When the only line would be what the CC menu
   shows anyway, YouTube's own captions show unchanged. A translation YouTube doesn't deliver leaves

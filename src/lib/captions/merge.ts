@@ -105,33 +105,21 @@ const ROWS = {
   bottom: { anchorRow: 2, avVerPos: 100 },
 } as const;
 
-// Text lines up with the side of the video the box is on.
+// Text lines up with the side of the video the box is on. In the middle every
+// line is centred, auto-captions too, so a line growing word by word re-centres
+// as each word arrives. (YouTube puts its own auto-captions a fifth of the way
+// in from the left instead, and nearer the edge when captions are enlarged.)
 const COLUMNS = {
   left: { anchorColumn: 0, ahHorPos: 0, juJustifCode: 0 },
   center: { anchorColumn: 1, ahHorPos: 50, juJustifCode: 2 },
   right: { anchorColumn: 2, ahHorPos: 100, juJustifCode: 1 },
 } as const;
 
-/**
- * Where YouTube puts its own auto-captions: the box's left edge at 20% of the
- * width (the player moves it nearer the edge when captions are enlarged), text
- * aligned left, so a line growing word by word extends to the right instead of
- * re-centring on every word.
- */
-const AUTO_CAPTION_COLUMN = { anchorColumn: 0, ahHorPos: 20, juJustifCode: 0 } as const;
-
-/**
- * The same for lines read right to left: the box's right edge at 80%, text
- * aligned right, so a line grows to the left and its first words stay put.
- */
-const AUTO_CAPTION_COLUMN_RTL = { anchorColumn: 2, ahHorPos: 80, juJustifCode: 1 } as const;
-
 /** The caption window for a spot on the video, anchored at that corner or edge. */
-function placementAt(spot: BoxPosition, wordTimed: boolean, rightToLeft: boolean): Placement {
+function placementAt(spot: BoxPosition): Placement {
   const [rowName, columnName] = spot.split('-') as [keyof typeof ROWS, keyof typeof COLUMNS];
   const row = ROWS[rowName];
-  const autoColumn = rightToLeft ? AUTO_CAPTION_COLUMN_RTL : AUTO_CAPTION_COLUMN;
-  const column = wordTimed && columnName === 'center' ? autoColumn : COLUMNS[columnName];
+  const column = COLUMNS[columnName];
   return {
     position: { apPoint: row.anchorRow * 3 + column.anchorColumn, ahHorPos: column.ahHorPos, avVerPos: row.avVerPos },
     style: { juJustifCode: column.juJustifCode },
@@ -211,7 +199,7 @@ function mergeCaptions(original: Json3, lines: readonly CaptionLine[], options: 
   // pop-on captions they would pile up, so each one ends when the next begins.
   const rollUp = original.events.some((event) => event.aAppend);
   const spot = options.position ?? DEFAULT_BOX_POSITION;
-  const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot, false, options.direction === 'rtl');
+  const moved = spot === DEFAULT_BOX_POSITION ? null : placementAt(spot);
 
   const events: Json3Event[] = [];
   cues.forEach((cue, i) => {
@@ -431,7 +419,7 @@ function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options:
   // to the default position on the next word.
   const last = events.at(-1);
   const windowEvent: Json3Event = { tStartMs: 0, dDurationMs: last ? eventEnd(last) : 0, id: WINDOW_ID, wpWinPosId: 1, wsWinStyleId: 1 };
-  const placement = placementAt(options.position ?? DEFAULT_BOX_POSITION, true, options.direction === 'rtl');
+  const placement = placementAt(options.position ?? DEFAULT_BOX_POSITION);
 
   return {
     wireMagic: 'pb3',

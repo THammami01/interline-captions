@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BoxPosition } from '../settings';
+import type { BoxPosition, TextDirection } from '../settings';
 import fixture from './__fixtures__/kurzgesagt-ki.json';
 import { eventEnd, textEvents, type Json3 } from './json3';
 import { isSameLanguage, languageTag, lineTags, planLines, showsOnlyPicked } from './language';
@@ -210,14 +210,14 @@ describe('mergeTracks: auto-generated captions', () => {
     });
   });
 
-  it('draws every caption into one left-anchored window that lasts the whole track, as YouTube does', () => {
+  it('draws every caption into one centred window that lasts the whole track', () => {
     // A window of its own per caption would lose the position the viewer drags the box to.
     const [windowEvent, ...captions] = merged.events;
     expect(windowEvent).toEqual({ tStartMs: 0, dDurationMs: eventEnd(captions.at(-1)!), id: 1, wpWinPosId: 1, wsWinStyleId: 1 });
     expect(captions).toEqual(textEvents(merged));
     expect(captions.every((e) => e.wWinId === 1 && e.wpWinPosId === undefined && e.aAppend === undefined)).toBe(true);
-    expect(merged.wpWinPositions?.[1]).toEqual({ apPoint: 6, ahHorPos: 20, avVerPos: 100 });
-    expect(merged.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+    expect(merged.wpWinPositions?.[1]).toEqual({ apPoint: 7, ahHorPos: 50, avVerPos: 100 });
+    expect(merged.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 2 });
   });
 });
 
@@ -314,10 +314,10 @@ describe('mergeTracks: caption box position', () => {
     expect(placed('bottom-right')).toEqual([{ apPoint: 8, ahHorPos: 100, avVerPos: 100 }, { juJustifCode: 1 }]);
   });
 
-  it('keeps auto-captions in the middle column growing to the right, as YouTube does', () => {
+  it('centres auto-captions in the middle like uploaded ones, and puts them in corners the same way', () => {
     const top = mergeTracks(asrDe, asrLines, { ...options, position: 'top-center' });
-    expect(top.wpWinPositions?.[1]).toEqual({ apPoint: 0, ahHorPos: 20, avVerPos: 0 });
-    expect(top.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+    expect(top.wpWinPositions?.[1]).toEqual({ apPoint: 1, ahHorPos: 50, avVerPos: 0 });
+    expect(top.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 2 });
     const corner = mergeTracks(asrDe, asrLines, { ...options, position: 'bottom-right' });
     expect(corner.wpWinPositions?.[1]).toEqual({ apPoint: 8, ahHorPos: 100, avVerPos: 100 });
     expect(corner.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 1 });
@@ -398,12 +398,16 @@ describe('mergeTracks: text direction', () => {
     expect(unmarked(ltr)).toEqual(unmarked(mergeTracks(asrDe, asrLines, options)));
   });
 
-  it('anchors right-to-left auto-captions in the middle by their right edge, so lines grow to the left', () => {
-    const rtl = mergeTracks(asrDe, asrLines, { direction: 'rtl' });
-    expect(rtl.wpWinPositions?.[1]).toEqual({ apPoint: 8, ahHorPos: 80, avVerPos: 100 });
-    expect(rtl.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 1 });
-    const ltr = mergeTracks(asrDe, asrLines, { direction: 'ltr' });
-    expect(ltr.wpWinPositions?.[1]).toEqual({ apPoint: 6, ahHorPos: 20, avVerPos: 100 });
-    expect(ltr.wsWinStyles?.[1]).toEqual({ mhModeHint: 0, juJustifCode: 0 });
+  it('places captions the same whatever the direction', () => {
+    for (const position of ['bottom-center', 'top-left', 'bottom-right'] as const) {
+      for (const [original, lines] of [[manDe, manLines], [asrDe, asrLines]] as const) {
+        const placement = (direction: TextDirection) => {
+          const merged = mergeTracks(original, lines, { position, direction });
+          return [merged.wpWinPositions, merged.wsWinStyles];
+        };
+        expect(placement('rtl')).toEqual(placement('default'));
+        expect(placement('ltr')).toEqual(placement('default'));
+      }
+    }
   });
 });
