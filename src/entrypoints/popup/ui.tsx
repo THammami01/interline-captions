@@ -1,5 +1,5 @@
 import { ArrowLeft, Info } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
@@ -50,15 +50,6 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   return <h2 className="section-label">{children}</h2>;
 }
 
-export function Group({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <div className="group">
-      {title && <h3 className="group-title">{title}</h3>}
-      {children}
-    </div>
-  );
-}
-
 interface ToggleRowProps {
   label: string;
   info?: string;
@@ -77,15 +68,28 @@ export function ToggleRow({ label, info, checked, onChange }: ToggleRowProps) {
           </span>
         )}
       </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        className="toggle"
-        onClick={() => onChange(!checked)}
-      />
+      <Toggle label={label} checked={checked} onChange={onChange} />
     </div>
+  );
+}
+
+interface ToggleProps {
+  /** What it switches on and off, for screen readers. */
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+export function Toggle({ label, checked, onChange }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className="toggle"
+      onClick={() => onChange(!checked)}
+    />
   );
 }
 
@@ -129,87 +133,28 @@ export function ChoiceRow<T extends string>({ label, choices, value, onChange }:
   );
 }
 
-interface SliderProps {
+interface PositionPickerProps {
   label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  format: (value: number) => string;
-  onChange: (value: number) => void;
+  value: BoxPosition;
+  onChange: (position: BoxPosition) => void;
 }
 
-export function Slider({ label, value, min, max, step, format, onChange }: SliderProps) {
-  const fraction = (value - min) / (max - min);
-  // The blue part of the track ends under the middle of the 12px thumb.
-  const style = { '--fill': `calc(6px + (100% - 12px) * ${fraction})` } as CSSProperties;
+/** The six spots, on a small frame standing for the video. */
+export function PositionPicker({ label, value, onChange }: PositionPickerProps) {
   return (
-    <label className="field">
-      <span className="field-head">
-        <span>{label}</span>
-        <span>{format(value)}</span>
-      </span>
-      <input
-        type="range"
-        className="slider"
-        style={style}
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </label>
-  );
-}
-
-interface SwatchesProps {
-  label: string;
-  colors: string[];
-  value: string;
-  onChange: (color: string) => void;
-}
-
-export function Swatches({ label, colors, value, onChange }: SwatchesProps) {
-  return (
-    <div className="field field-block">
-      <span className="field-head">{label}</span>
-      <div className="swatches" role="radiogroup" aria-label={label}>
-        {colors.map((color) => (
-          <button
-            key={color}
-            type="button"
-            role="radio"
-            aria-checked={color === value}
-            aria-label={color}
-            className="swatch"
-            style={{ background: color }}
-            onClick={() => onChange(color)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function PositionPicker({ value, onChange }: { value: BoxPosition; onChange: (position: BoxPosition) => void }) {
-  return (
-    <div className="field field-block">
-      <span className="field-head">Position</span>
-      <div className="positions" role="radiogroup" aria-label="Position">
-        {BOX_POSITIONS.map((position) => (
-          <button
-            key={position}
-            type="button"
-            role="radio"
-            aria-checked={position === value}
-            aria-label={position.replace('-', ' ')}
-            className="position"
-            data-position={position}
-            onClick={() => onChange(position)}
-          />
-        ))}
-      </div>
+    <div className="positions" role="radiogroup" aria-label={label}>
+      {BOX_POSITIONS.map((position) => (
+        <button
+          key={position}
+          type="button"
+          role="radio"
+          aria-checked={position === value}
+          aria-label={position.replace('-', ' ')}
+          className="position"
+          data-position={position}
+          onClick={() => onChange(position)}
+        />
+      ))}
     </div>
   );
 }

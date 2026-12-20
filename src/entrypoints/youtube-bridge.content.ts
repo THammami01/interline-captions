@@ -11,10 +11,17 @@ export default defineContentScript({
   async main() {
     const settings: CaptionSettings = { ...DEFAULT_CAPTION_SETTINGS };
     let loaded = false;
+    let queued = false;
+    // Settings that change together (Reset to defaults) go out in one write,
+    // so the hook reloads the captions once.
     const publish = () => {
-      if (!loaded) return;
-      document.documentElement.setAttribute(SETTINGS_ATTRIBUTE, JSON.stringify(settings));
-      document.dispatchEvent(new CustomEvent(SETTINGS_EVENT));
+      if (!loaded || queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        document.documentElement.setAttribute(SETTINGS_ATTRIBUTE, JSON.stringify(settings));
+        document.dispatchEvent(new CustomEvent(SETTINGS_EVENT));
+      });
     };
     const follow = async <T,>(item: StoredItem<T>, apply: (value: T) => void) => {
       item.watch((value) => {

@@ -34,10 +34,9 @@ While working on it, `npm run dev` keeps `.output/chrome-mv3-dev` up to date; lo
   signed in. Clicking it asks `src/entrypoints/background.ts` to open the popup at the sign-in form.
 - `src/lib/auth.ts` is the sign-in by emailed code. There is no server yet, so nothing is sent and the
   code is always `000000`; the requests a server would answer are commented out.
-- `src/entrypoints/popup/` is the React popup. Every setting except **Output language**, **Line
-  prefix**, **Stream words** and **Caption box → Position** is a mock-up. **Reset to defaults** puts
-  the caption appearance back, position included. **Contact Support** starts an email to
-  `contact@tarekhammami.com`.
+- `src/entrypoints/popup/` is the React popup: sign-in, and Settings for the output language, line
+  prefix, word streaming and caption position. **Reset to defaults** puts all four back in one write.
+  **Contact Support** starts an email to `contact@tarekhammami.com`.
 
 What you see:
 
@@ -50,7 +49,7 @@ What you see:
   words** off, each pair appears whole when its first word is spoken.
 - Each line starts with its language (`[DE]`), a dash or nothing, as picked under **Settings → Line
   prefix**.
-- **Settings → Caption box → Position** moves the captions to a corner or to the middle of the top or
+- **Settings → Caption position** moves the captions to a corner or to the middle of the top or
   bottom edge. Bottom centre, the default, leaves them where YouTube puts them. Text lines up with its
   side of the video, so on the right a streaming line grows leftward. Auto-generated captions in the
   middle keep the fixed left edge YouTube gives its own, about a fifth of the way in (nearer the edge

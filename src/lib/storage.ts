@@ -1,15 +1,12 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGE } from './bridge';
-import {
-  DEFAULT_BOX_POSITION,
-  DEFAULT_PREFIX_STYLE,
-  DEFAULT_SETTINGS,
-  type BoxPosition,
-  type MockSettings,
-  type PrefixStyle,
-} from './settings';
+import { DEFAULT_BOX_POSITION, DEFAULT_PREFIX_STYLE, type BoxPosition, type PrefixStyle } from './settings';
 
 export interface StoredItem<T> {
+  readonly key: string;
+  readonly areaName: AreaName;
+  /** What the item reads as while nothing is stored. */
+  readonly fallback: T;
   get(): Promise<T>;
   set(value: T): Promise<void>;
   /** Calls `listener` when the value changes in any part of the extension. */
@@ -22,28 +19,37 @@ export interface StoredItem<T> {
  */
 type AreaName = 'local' | 'session';
 
-/**
- * A value in the extension's storage. When the popup is opened as a plain web
- * page (to preview its design), it falls back to the page's own storage.
- */
+/** When the popup is opened as a plain web page (to preview its design), the page's own storage stands in. */
+function previewStorage(areaName: AreaName): Storage {
+  return areaName === 'session' ? sessionStorage : localStorage;
+}
+
+const previewKey = (key: string) => `dualine:${key}`;
+
+/** A value in the extension's storage. */
 function defineItem<T>(key: string, fallback: T, areaName: AreaName = 'local'): StoredItem<T> {
   const area = browser?.storage?.[areaName];
   if (!area) {
-    const page = areaName === 'session' ? sessionStorage : localStorage;
-    const storageKey = `dualine:${key}`;
+    const page = previewStorage(areaName);
     return {
+      key,
+      areaName,
+      fallback,
       async get() {
-        const raw = page.getItem(storageKey);
+        const raw = page.getItem(previewKey(key));
         return raw === null ? fallback : (JSON.parse(raw) as T);
       },
       async set(value) {
-        page.setItem(storageKey, JSON.stringify(value));
+        page.setItem(previewKey(key), JSON.stringify(value));
       },
       watch: () => () => {},
     };
   }
 
   return {
+    key,
+    areaName,
+    fallback,
     async get() {
       const stored = await area.get(key);
       return (stored[key] as T | undefined) ?? fallback;
@@ -59,6 +65,20 @@ function defineItem<T>(key: string, fallback: T, areaName: AreaName = 'local'): 
       return () => browser.storage.onChanged.removeListener(onChanged);
     },
   };
+}
+
+/**
+ * Puts items back to their defaults in one write, so the YouTube tabs that
+ * follow them reload their captions once rather than once per item.
+ */
+export async function resetItems(items: readonly StoredItem<unknown>[]): Promise<void> {
+  for (const areaName of ['local', 'session'] as const) {
+    const keys = items.filter((item) => item.areaName === areaName).map((item) => item.key);
+    if (keys.length === 0) continue;
+    const area = browser?.storage?.[areaName];
+    if (area) await area.remove(keys);
+    else for (const key of keys) previewStorage(areaName).removeItem(previewKey(key));
+  }
 }
 
 /** Which language the second caption line is in. */
@@ -95,6 +115,3 @@ export const pendingSignIn = defineItem<PendingSignIn | null>('pendingSignIn', n
 
 /** Set when the sign-in button on a video opened the popup, so it starts at the sign-in form. */
 export const signInRequested = defineItem<boolean>('signInRequested', false, 'session');
-
-/** Mock settings: remembered and shown in the popup, but nothing reads them. */
-export const mockSettings = defineItem<MockSettings>('mockSettings', DEFAULT_SETTINGS);
