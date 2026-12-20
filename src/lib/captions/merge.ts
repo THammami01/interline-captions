@@ -12,8 +12,13 @@ export interface MergeOptions {
   /** Language code of the translation, used to split it into words. */
   targetLocale?: string;
   /**
-   * Auto-generated captions: how long a finished line stays fully on screen
-   * before the next line may replace it, so its last words can be read.
+   * Auto-generated captions: show each line word by word as it is spoken
+   * (the default), or whole from its first word on.
+   */
+  streamWords?: boolean;
+  /**
+   * Auto-generated captions shown word by word: how long a finished line stays
+   * fully on screen before the next line may replace it, so its last words can be read.
    */
   minFullLineMs?: number;
 }
@@ -153,7 +158,8 @@ function mergeCaptions(original: Json3, translated: Json3, options: MergeOptions
 // ---------------------------------------------------------------------------
 // Auto-generated captions: every word has its own time. The original line
 // grows word by word as it is spoken; the translation has no real per-word
-// timing, so it grows at the same pace and both finish together.
+// timing, so it grows at the same pace and both finish together. With
+// `streamWords` off, each pair appears whole when its first word is spoken.
 
 interface Word {
   /** The seg text as YouTube sends it, including its leading space. */
@@ -243,7 +249,9 @@ function buildPhrases(lines: Line[], translated: Json3, locale?: string): Phrase
 }
 
 function mergeWordTimed(original: Json3, translated: Json3, options: MergeOptions): Json3 {
-  const minFull = options.minFullLineMs ?? DEFAULT_MIN_FULL_LINE_MS;
+  const stream = options.streamWords ?? true;
+  // A line shown whole has been readable from the start, so the next one can follow at once.
+  const minFull = stream ? (options.minFullLineMs ?? DEFAULT_MIN_FULL_LINE_MS) : 0;
   const phrases = buildPhrases(toLines(original), translated, options.targetLocale);
 
   // When a phrase first appears: with its first word, unless the previous
@@ -264,6 +272,18 @@ function mergeWordTimed(original: Json3, translated: Json3, options: MergeOption
     const end = Math.min(Math.max(phrase.end, lastWord + MIN_TAIL_MS, start + MIN_TAIL_MS), startOf(p + 1));
 
     const fullOriginal = cleanText(phrase.words.map((word) => word.raw).join(''));
+    if (!stream) {
+      if (end > start) {
+        events.push({
+          tStartMs: start,
+          dDurationMs: end - start,
+          wWinId: WINDOW_ID,
+          segs: [{ utf8: formatDual(options, fullOriginal, phrase.translation) }],
+        });
+      }
+      return;
+    }
+
     const reveal = createRevealer(phrase.translation, options.targetLocale);
     const stepTimes = [start, ...phrase.times.filter((time) => time > start)];
 

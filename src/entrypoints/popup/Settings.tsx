@@ -11,22 +11,39 @@ import {
   type PrefixStyle,
   type TextStyle,
 } from '@/lib/settings';
-import { mockSettings, outputLanguage, prefixStyle } from '@/lib/storage';
+import { mockSettings, outputLanguage, prefixStyle, streamWords } from '@/lib/storage';
 import { BackHeader, ChoiceRow, Group, PositionPicker, SectionLabel, Slider, Swatches, ToggleRow } from './ui';
 
+/** Everything the Settings screen shows, as stored. */
+export interface SettingsValues {
+  language: string;
+  prefix: PrefixStyle;
+  stream: boolean;
+  settings: MockSettings;
+}
+
+export async function loadSettings(): Promise<SettingsValues> {
+  const [language, prefix, stream, settings] = await Promise.all([
+    outputLanguage.get(),
+    prefixStyle.get(),
+    streamWords.get(),
+    mockSettings.get(),
+  ]);
+  return { language, prefix, stream, settings };
+}
+
 interface SettingsProps {
-  initialLanguage: string;
-  initialPrefix: PrefixStyle;
-  initialSettings: MockSettings;
+  initial: SettingsValues;
   onBack: () => void;
 }
 
-export function Settings({ initialLanguage, initialPrefix, initialSettings, onBack }: SettingsProps) {
-  const [language, setLanguage] = useState(initialLanguage);
-  const [prefix, setPrefix] = useState(initialPrefix);
-  const [settings, setSettings] = useState(initialSettings);
+export function Settings({ initial, onBack }: SettingsProps) {
+  const [language, setLanguage] = useState(initial.language);
+  const [prefix, setPrefix] = useState(initial.prefix);
+  const [stream, setStream] = useState(initial.stream);
+  const [settings, setSettings] = useState(initial.settings);
 
-  // Open YouTube tabs pick up these two immediately.
+  // Open YouTube tabs pick up these three immediately.
   function chooseLanguage(code: string) {
     setLanguage(code);
     void outputLanguage.set(code);
@@ -35,6 +52,11 @@ export function Settings({ initialLanguage, initialPrefix, initialSettings, onBa
   function choosePrefix(style: PrefixStyle) {
     setPrefix(style);
     void prefixStyle.set(style);
+  }
+
+  function chooseStream(on: boolean) {
+    setStream(on);
+    void streamWords.set(on);
   }
 
   function update(next: MockSettings) {
@@ -71,6 +93,12 @@ export function Settings({ initialLanguage, initialPrefix, initialSettings, onBa
             ]}
             value={prefix}
             onChange={choosePrefix}
+          />
+          <ToggleRow
+            label="Stream words"
+            info="Auto-generated captions appear word by word as they're spoken. Off: each line appears whole."
+            checked={stream}
+            onChange={chooseStream}
           />
           <ToggleRow
             label="Show captions"

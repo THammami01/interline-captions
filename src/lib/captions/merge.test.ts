@@ -199,3 +199,44 @@ describe('mergeTracks: line prefix', () => {
     expect(shownAt(auto, 2600)).toBe('Human Era\nHuman Era');
   });
 });
+
+describe('mergeTracks: auto-generated captions shown whole', () => {
+  const streamed = mergeTracks(asrDe, asrEn, options);
+  const merged = mergeTracks(asrDe, asrEn, { ...options, streamWords: false });
+  const text = (event: { segs: { utf8?: string }[] }) => event.segs.map((seg) => seg.utf8).join('');
+
+  it('shows each caption whole from its first word', () => {
+    const first = '[DE] Human Era Kalender ist endlich da. Bleib\n[EN] Human Era calendar is finally here. Stay';
+    expect(shownAt(merged, 2000)).toBe(first);
+    expect(shownAt(merged, 5400)).toBe(first);
+  });
+
+  it('shows the next caption as soon as its first word is spoken', () => {
+    // "dran" starts the second caption at 5500 ms.
+    expect(shownAt(merged, 5500)).toBe('[DE] dran oder hole ihn dir direkt im Shop.\n[EN] tuned or get it directly from the shop.');
+  });
+
+  it('has one caption for each line the streamed version builds up to', () => {
+    const captions = textEvents(merged);
+    const streamedTexts = new Set(textEvents(streamed).map(text));
+    expect(captions.every((event) => streamedTexts.has(text(event)))).toBe(true);
+    expect(captions.every((event, i) => i === 0 || text(event) !== text(captions[i - 1]!))).toBe(true);
+    expect(captions.length).toBeLessThan(textEvents(streamed).length);
+  });
+
+  it('never shows two captions at once, in the same window as streamed captions', () => {
+    const captions = textEvents(merged);
+    captions.forEach((event, i) => {
+      const previous = captions[i - 1];
+      if (previous) expect(event.tStartMs).toBeGreaterThanOrEqual(eventEnd(previous));
+      expect(event.dDurationMs).toBeGreaterThan(0);
+    });
+    expect(merged.events[0]).toEqual({ tStartMs: 0, dDurationMs: eventEnd(captions.at(-1)!), id: 1, wpWinPosId: 1, wsWinStyleId: 1 });
+    expect(captions.every((e) => e.wWinId === 1)).toBe(true);
+    expect(merged.wsWinStyles).toEqual(streamed.wsWinStyles);
+  });
+
+  it('leaves uploaded captions as they are', () => {
+    expect(mergeTracks(manDe, manEn, { ...options, streamWords: false })).toEqual(mergeTracks(manDe, manEn, options));
+  });
+});

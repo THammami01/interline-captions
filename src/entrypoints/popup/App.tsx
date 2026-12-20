@@ -1,24 +1,15 @@
 import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
-import type { MockSettings, PrefixStyle } from '@/lib/settings';
-import { account as accountItem, mockSettings, outputLanguage, prefixStyle, type Account } from '@/lib/storage';
+import { account as accountItem, type Account } from '@/lib/storage';
 import { Home } from './Home';
-import { Settings } from './Settings';
+import { loadSettings, Settings, type SettingsValues } from './Settings';
 import { CodeStep, EmailStep } from './SignIn';
 
 type View = 'home' | 'email' | 'code' | 'settings';
 
 interface Loaded {
   account: Account | null;
-  language: string;
-  prefix: PrefixStyle;
-  settings: MockSettings;
-}
-
-/** Everything the Settings screen starts from. */
-async function loadSettings(): Promise<Omit<Loaded, 'account'>> {
-  const [language, prefix, settings] = await Promise.all([outputLanguage.get(), prefixStyle.get(), mockSettings.get()]);
-  return { language, prefix, settings };
+  settings: SettingsValues;
 }
 
 function extensionVersion(): string {
@@ -35,7 +26,7 @@ export function App() {
   const [email, setEmail] = useState('');
 
   useEffect(() => {
-    void Promise.all([accountItem.get(), loadSettings()]).then(([account, settings]) => setLoaded({ account, ...settings }));
+    void Promise.all([accountItem.get(), loadSettings()]).then(([account, settings]) => setLoaded({ account, settings }));
   }, []);
 
   if (!loaded) return null;
@@ -71,13 +62,11 @@ export function App() {
     case 'settings':
       return (
         <Settings
-          initialLanguage={loaded.language}
-          initialPrefix={loaded.prefix}
-          initialSettings={loaded.settings}
+          initial={loaded.settings}
           onBack={async () => {
             // Pick up what was changed so reopening Settings starts from it.
             const settings = await loadSettings();
-            setLoaded((current) => current && { ...current, ...settings });
+            setLoaded((current) => current && { ...current, settings });
             setView('home');
           }}
         />

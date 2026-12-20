@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { DEFAULT_OUTPUT_LANGUAGE } from './bridge';
+import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGE } from './bridge';
 import { DEFAULT_PREFIX_STYLE, DEFAULT_SETTINGS, type MockSettings, type PrefixStyle } from './settings';
 
 export interface StoredItem<T> {
@@ -52,6 +52,9 @@ export const outputLanguage = defineItem('outputLanguage', DEFAULT_OUTPUT_LANGUA
 
 /** What goes in front of each caption line. */
 export const prefixStyle = defineItem<PrefixStyle>('prefixStyle', DEFAULT_PREFIX_STYLE);
+
+/** Whether auto-generated captions appear word by word, or each line whole. */
+export const streamWords = defineItem<boolean>('streamWords', DEFAULT_CAPTION_SETTINGS.streamWords);
 
 export interface Account {
   email: string;

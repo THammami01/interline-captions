@@ -14,11 +14,14 @@ export interface CaptionSettings {
   /** The language of the second line. */
   outputLanguage: string;
   prefix: PrefixStyle;
+  /** Auto-generated captions: word by word as they are spoken, or each line whole. */
+  streamWords: boolean;
 }
 
 export const DEFAULT_CAPTION_SETTINGS: CaptionSettings = {
   outputLanguage: DEFAULT_OUTPUT_LANGUAGE,
   prefix: DEFAULT_PREFIX_STYLE,
+  streamWords: true,
 };
 
 /**
@@ -35,10 +38,11 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { outputLanguage, prefix } = value as Record<string, unknown>;
+  const { outputLanguage, prefix, streamWords } = value as Record<string, unknown>;
   return {
     outputLanguage:
       typeof outputLanguage === 'string' && outputLanguage ? outputLanguage : DEFAULT_CAPTION_SETTINGS.outputLanguage,
     prefix: PREFIX_STYLES.find((style) => style === prefix) ?? DEFAULT_CAPTION_SETTINGS.prefix,
+    streamWords: typeof streamWords === 'boolean' ? streamWords : DEFAULT_CAPTION_SETTINGS.streamWords,
   };
 }
