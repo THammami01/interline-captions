@@ -14,6 +14,15 @@ export type TextDirection = 'default' | 'rtl' | 'ltr';
 export const TEXT_DIRECTIONS: readonly TextDirection[] = ['default', 'ltr', 'rtl'];
 export const DEFAULT_TEXT_DIRECTION: TextDirection = 'default';
 
+/**
+ * Auto-generated captions streamed word by word: words appear as they are
+ * spoken ('appear'), or the whole line shows faded and the spoken words light
+ * up, staying lit ('fill') or only the current one ('word').
+ */
+export type StreamStyle = 'appear' | 'fill' | 'word';
+export const STREAM_STYLES: readonly StreamStyle[] = ['appear', 'fill', 'word'];
+export const DEFAULT_STREAM_STYLE: StreamStyle = 'appear';
+
 /** Where the caption box sits on the video. */
 export type BoxPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 export const BOX_POSITIONS: readonly BoxPosition[] = [

@@ -2,12 +2,15 @@ import {
   BOX_POSITIONS,
   DEFAULT_BOX_POSITION,
   DEFAULT_PREFIX_STYLE,
+  DEFAULT_STREAM_STYLE,
   DEFAULT_TEXT_DIRECTION,
   MAX_OUTPUT_LANGUAGES,
   PREFIX_STYLES,
+  STREAM_STYLES,
   TEXT_DIRECTIONS,
   type BoxPosition,
   type PrefixStyle,
+  type StreamStyle,
   type TextDirection,
 } from './settings';
 
@@ -35,6 +38,8 @@ export interface CaptionSettings {
   direction: TextDirection;
   /** Auto-generated captions: word by word as they are spoken, or each line whole. */
   streamWords: boolean;
+  /** How streamed words show: appearing one by one, or lighting up in a line shown whole. */
+  streamStyle: StreamStyle;
   position: BoxPosition;
   /** Interline's captions are for signed-in users; YouTube's own show otherwise. */
   signedIn: boolean;
@@ -47,6 +52,7 @@ export const DEFAULT_CAPTION_SETTINGS: CaptionSettings = {
   prefix: DEFAULT_PREFIX_STYLE,
   direction: DEFAULT_TEXT_DIRECTION,
   streamWords: true,
+  streamStyle: DEFAULT_STREAM_STYLE,
   position: DEFAULT_BOX_POSITION,
   signedIn: false,
 };
@@ -65,7 +71,7 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { enabled, outputLanguages, showCcLanguage, prefix, direction, streamWords, position, signedIn } =
+  const { enabled, outputLanguages, showCcLanguage, prefix, direction, streamWords, streamStyle, position, signedIn } =
     value as Record<string, unknown>;
   return {
     enabled: typeof enabled === 'boolean' ? enabled : DEFAULT_CAPTION_SETTINGS.enabled,
@@ -74,6 +80,7 @@ export function parseCaptionSettings(raw: string | null): CaptionSettings | null
     prefix: PREFIX_STYLES.find((style) => style === prefix) ?? DEFAULT_CAPTION_SETTINGS.prefix,
     direction: TEXT_DIRECTIONS.find((value) => value === direction) ?? DEFAULT_CAPTION_SETTINGS.direction,
     streamWords: typeof streamWords === 'boolean' ? streamWords : DEFAULT_CAPTION_SETTINGS.streamWords,
+    streamStyle: STREAM_STYLES.find((style) => style === streamStyle) ?? DEFAULT_CAPTION_SETTINGS.streamStyle,
     position: BOX_POSITIONS.find((spot) => spot === position) ?? DEFAULT_CAPTION_SETTINGS.position,
     signedIn: signedIn === true,
   };

@@ -1,13 +1,21 @@
-import { DEFAULT_BOX_POSITION, type BoxPosition, type PrefixStyle, type TextDirection } from '../settings';
+import {
+  DEFAULT_BOX_POSITION,
+  DEFAULT_STREAM_STYLE,
+  type BoxPosition,
+  type PrefixStyle,
+  type StreamStyle,
+  type TextDirection,
+} from '../settings';
 import {
   eventEnd,
   textEvents,
   type Json3,
   type Json3Event,
+  type Json3Seg,
   type Json3WindowPosition,
   type Json3WindowStyle,
 } from './json3';
-import { cleanText, createRevealer, joinText } from './text';
+import { cleanText, createLighter, createRevealer, joinText } from './text';
 
 /** One line of the merged captions. */
 export interface CaptionLine {
@@ -27,6 +35,13 @@ export interface MergeOptions {
    * (the default), or whole from its first word on.
    */
   streamWords?: boolean;
+  /**
+   * Streamed auto-generated captions: words appear as they are spoken (the
+   * default), or the whole line shows faded and spoken words light up, staying
+   * lit ('fill') or only while spoken ('word'). Translations light up at the
+   * same pace, as they would appear.
+   */
+  streamStyle?: StreamStyle;
   /**
    * Where the caption box goes. Bottom centre, the default, leaves captions
    * where YouTube puts them; any other spot moves every caption there.
@@ -51,6 +66,9 @@ const MIN_TAIL_MS = 1000;
 const MAX_JOINED_LINES = 3;
 /** Auto-generated captions: the one window every caption is drawn into, as in YouTube's own tracks. */
 const WINDOW_ID = 1;
+/** The pen that fades words not lit up, and how opaque it leaves them (0-254). */
+const FADED_PEN = 1;
+const FADED_ALPHA = 110;
 
 /**
  * Combines the original track and YouTube's translations of it into one track
@@ -86,13 +104,49 @@ const ISOLATES: Record<TextDirection, [string, string]> = {
   ltr: ['\u2066', '\u2069'], // LEFT-TO-RIGHT ISOLATE … POP DIRECTIONAL ISOLATE
 };
 
+/** A piece of caption text, drawn faded or not. */
+interface Run {
+  text: string;
+  faded?: boolean;
+}
+
+/**
+ * A caption's text as runs: one line per language that has something to show,
+ * in order. Neighbouring runs drawn the same way are joined.
+ */
+function formatRuns(options: MergeOptions, lines: readonly CaptionLine[], texts: readonly (readonly Run[])[]): Run[] {
+  const [open, close] = ISOLATES[options.direction ?? 'default'];
+  const runs: Run[] = [];
+  const add = (run: Run) => {
+    if (!run.text) return;
+    const last = runs.at(-1);
+    if (last && !last.faded === !run.faded) last.text += run.text;
+    else runs.push({ ...run });
+  };
+  lines.forEach((line, i) => {
+    const parts = texts[i] ?? [];
+    if (!parts.some((part) => part.text)) return;
+    if (runs.length > 0) add({ text: '\n' });
+    add({ text: open + linePrefix(options.prefix, line.tag) });
+    parts.forEach(add);
+    add({ text: close });
+  });
+  return runs;
+}
+
 /** A caption's text: one line per language that has something to show, in order. */
 function formatLines(options: MergeOptions, lines: readonly CaptionLine[], texts: readonly string[]): string {
-  const [open, close] = ISOLATES[options.direction ?? 'default'];
-  return lines
-    .map((line, i) => (texts[i] ? open + linePrefix(options.prefix, line.tag) + texts[i] + close : ''))
-    .filter(Boolean)
-    .join('\n');
+  return formatRuns(
+    options,
+    lines,
+    texts.map((text) => [{ text }]),
+  )
+    .map((run) => run.text)
+    .join('');
+}
+
+function toSegs(runs: readonly Run[]): Json3Seg[] {
+  return runs.map((run) => (run.faded ? { utf8: run.text, pPenId: FADED_PEN } : { utf8: run.text }));
 }
 
 interface Placement {
@@ -250,6 +304,8 @@ function mergeCaptions(original: Json3, lines: readonly CaptionLine[], options: 
 // grows word by word as it is spoken; the translations have no real per-word
 // timing, so they grow at the same pace and all lines finish together. With
 // `streamWords` off, each caption appears whole when its first word is spoken.
+// With a 'fill' or 'word' stream style, every line shows whole and the
+// original's spoken words light up in it, and the translations' words at the same pace.
 
 interface Word {
   /** The seg text as YouTube sends it, including its leading space. */
@@ -350,8 +406,10 @@ function buildPhrases(lines: Line[], captionLines: readonly CaptionLine[]): Phra
 
 function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options: MergeOptions): Json3 {
   const stream = options.streamWords ?? true;
+  const style = stream ? (options.streamStyle ?? DEFAULT_STREAM_STYLE) : DEFAULT_STREAM_STYLE;
+  const lightUp = stream && style !== 'appear';
   // A line shown whole has been readable from the start, so the next one can follow at once.
-  const minFull = stream ? (options.minFullLineMs ?? DEFAULT_MIN_FULL_LINE_MS) : 0;
+  const minFull = stream && !lightUp ? (options.minFullLineMs ?? DEFAULT_MIN_FULL_LINE_MS) : 0;
   const phrases = buildPhrases(toLines(original), lines);
   /** The caption text: the original as far as `shown`, each translation as far as `reveal` gives it. */
   const captionText = (shown: string, reveal: (l: number) => string) =>
@@ -389,26 +447,66 @@ function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options:
 
     const reveals = lines.map((line, l) => createRevealer(phrase.translations[l] ?? '', line.locale));
     const stepTimes = [start, ...phrase.times.filter((time) => time > start)];
-
-    stepTimes.forEach((time, s) => {
-      const stepEnd = Math.min(stepTimes[s + 1] ?? end, end);
-      if (stepEnd <= time) return;
-      const shown = cleanText(
+    /** The original's text from its first word up to those spoken by `time`. */
+    const spokenBy = (time: number) =>
+      cleanText(
         phrase.words
           .filter((word) => word.time <= time)
           .map((word) => word.raw)
           .join(''),
       );
-      const fraction = fullOriginal ? shown.length / fullOriginal.length : 1;
-      const text = captionText(shown, (l) => (phrase.translations[l] ? reveals[l]!(fraction) : ''));
-      if (!text) return;
+
+    const lighters = lines.map((line, l) => createLighter(phrase.translations[l] ?? '', line.locale));
+    /** A whole text with only [start, end) unfaded. */
+    const litRuns = (text: string, start: number, end: number): Run[] => [
+      { text: text.slice(0, start), faded: true },
+      { text: text.slice(start, end) },
+      { text: text.slice(end), faded: true },
+    ];
+
+    /**
+     * Every line whole at `time`, with the words not lit up faded: in the
+     * original, those spoken ('fill') or spoken last ('word'); in each
+     * translation, as far as the original has got.
+     */
+    const litLines = (time: number): Run[][] => {
+      const spoken = spokenBy(time);
+      // 'word': only the words of the latest moment stay lit.
+      const latest = Math.max(...phrase.times.filter((t) => t <= time));
+      const before = style === 'word' ? spokenBy(latest - 1) : '';
+      // cleanText can tidy a part differently from the whole (rarely); then nothing is faded.
+      const fits = fullOriginal.startsWith(spoken) && spoken.startsWith(before);
+      const fraction = (part: string) => (fullOriginal ? part.length / fullOriginal.length : 1);
+      return lines.map((line, l) => {
+        if (!line.translation) {
+          return fits ? litRuns(fullOriginal, before.length, spoken.length) : [{ text: fullOriginal }];
+        }
+        const translation = phrase.translations[l] ?? '';
+        if (!fits) return [{ text: translation }];
+        const [start, end] = lighters[l]!(fraction(before), fraction(spoken));
+        return litRuns(translation, start, end);
+      });
+    };
+
+    stepTimes.forEach((time, s) => {
+      const stepEnd = Math.min(stepTimes[s + 1] ?? end, end);
+      if (stepEnd <= time) return;
+      let segs: Json3Seg[];
+      if (lightUp) {
+        segs = toSegs(formatRuns(options, lines, litLines(time)));
+      } else {
+        const shown = spokenBy(time);
+        const fraction = fullOriginal ? shown.length / fullOriginal.length : 1;
+        segs = [{ utf8: captionText(shown, (l) => (phrase.translations[l] ? reveals[l]!(fraction) : '')) }];
+      }
+      if (!segs.some((seg) => seg.utf8)) return;
       // Without the original on screen, a word can pass without changing what's shown.
       const previous = events.at(-1);
-      if (previous && previous.segs?.[0]?.utf8 === text && eventEnd(previous) === time) {
+      if (previous && JSON.stringify(previous.segs) === JSON.stringify(segs) && eventEnd(previous) === time) {
         previous.dDurationMs = stepEnd - previous.tStartMs;
         return;
       }
-      events.push({ tStartMs: time, dDurationMs: stepEnd - time, wWinId: WINDOW_ID, segs: [{ utf8: text }] });
+      events.push({ tStartMs: time, dDurationMs: stepEnd - time, wWinId: WINDOW_ID, segs });
     });
   });
   events.sort((a, b) => a.tStartMs - b.tStartMs);
@@ -423,7 +521,8 @@ function mergeWordTimed(original: Json3, lines: readonly CaptionLine[], options:
 
   return {
     wireMagic: 'pb3',
-    pens: [{}],
+    // The faded pen only where captions use it, so other tracks stay as before.
+    pens: lightUp ? [{}, { foForeAlpha: FADED_ALPHA }] : [{}],
     // Mode 0: the window shows only the current caption, sized to fit it.
     // Without it, the player treats a window holding many captions as one to
     // lay out all of them in advance, and sizes the box to fit the whole track.

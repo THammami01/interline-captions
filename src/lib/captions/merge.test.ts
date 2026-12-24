@@ -287,6 +287,48 @@ describe('mergeTracks: auto-generated captions shown whole', () => {
   });
 });
 
+describe('mergeTracks: spoken words lit up in a whole line', () => {
+  const fill = mergeTracks(asrDe, asrLines, { ...options, streamStyle: 'fill' });
+  const word = mergeTracks(asrDe, asrLines, { ...options, streamStyle: 'word' });
+  const whole = mergeTracks(asrDe, asrLines, { ...options, streamWords: false });
+  /** The caption at `ms` as text, with faded runs in {braces}. */
+  const litAt = (track: Json3, ms: number) =>
+    textEvents(track)
+      .find((e) => e.tStartMs <= ms && ms < eventEnd(e))
+      ?.segs.map((seg) => (seg.pPenId === 1 ? `{${seg.utf8}}` : seg.utf8))
+      .join('');
+
+  it('shows every line whole, with the words not yet spoken faded', () => {
+    expect(litAt(fill, 2000)).toBe('[DE] Human{ Era Kalender ist endlich da. Bleib}\n[EN] Human{ Era calendar is finally here. Stay}');
+    expect(litAt(fill, 3100)).toBe('[DE] Human Era Kalender{ ist endlich da. Bleib}\n[EN] Human Era calendar{ is finally here. Stay}');
+    expect(litAt(fill, 5300)).toBe('[DE] Human Era Kalender ist endlich da. Bleib\n[EN] Human Era calendar is finally here. Stay');
+    expect(litAt(fill, 7000)).toBe('[DE] dran oder hole ihn dir direkt{ im Shop.}\n[EN] tuned or get it directly from{ the shop.}');
+  });
+
+  it('can light up only the word being spoken, in every line', () => {
+    expect(litAt(word, 2000)).toBe('[DE] Human{ Era Kalender ist endlich da. Bleib}\n[EN] Human{ Era calendar is finally here. Stay}');
+    expect(litAt(word, 3100)).toBe('[DE] {Human Era} Kalender{ ist endlich da. Bleib}\n[EN] {Human Era} calendar{ is finally here. Stay}');
+    expect(litAt(word, 7000)).toBe('[DE] {dran oder hole ihn dir} direkt{ im Shop.}\n[EN] {tuned or get it directly} from{ the shop.}');
+  });
+
+  it('shows the same text, line for line, as captions shown whole', () => {
+    for (const ms of [2000, 3100, 5500, 7600, 303500, 839500]) {
+      expect(shownAt(fill, ms)).toBe(shownAt(whole, ms));
+      expect(shownAt(word, ms)).toBe(shownAt(whole, ms));
+    }
+  });
+
+  it('adds the faded pen only for these styles', () => {
+    expect(fill.pens).toEqual([{}, { foForeAlpha: 110 }]);
+    expect(mergeTracks(asrDe, asrLines, options).pens).toEqual([{}]);
+    expect(mergeTracks(asrDe, asrLines, { ...options, streamWords: false, streamStyle: 'fill' })).toEqual(whole);
+  });
+
+  it('leaves uploaded captions as they are', () => {
+    expect(mergeTracks(manDe, manLines, { ...options, streamStyle: 'word' })).toEqual(mergeTracks(manDe, manLines, options));
+  });
+});
+
 describe('mergeTracks: caption box position', () => {
   /** What the captions say and when, without where they go. */
   const content = (track: Json3) => track.events.map(({ tStartMs, dDurationMs, segs }) => ({ tStartMs, dDurationMs, segs }));

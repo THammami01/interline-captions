@@ -83,15 +83,42 @@ function createSegmenter(locale?: string): Intl.Segmenter | null {
  * finish together. At least one word is always shown.
  */
 export function createRevealer(text: string, locale?: string): (fraction: number) => string {
+  const shownEnd = createShownEnd(text, locale);
+  return (fraction) => text.slice(0, shownEnd(fraction));
+}
+
+/** Where the part of `text` shown at a fraction (0–1) of the original line ends, as createRevealer cuts it. */
+function createShownEnd(text: string, locale?: string): (fraction: number) => number {
   const units = revealUnits(text, locale);
   return (fraction) => {
-    if (fraction >= 1 || units.length <= 1) return text;
+    if (fraction >= 1 || units.length <= 1) return text.length;
     const budget = Math.max(0, fraction) * text.length;
     let shownEnd = units[0]?.end ?? text.length;
     for (const unit of units) {
       if ((unit.start + unit.end) / 2 > budget) break;
       shownEnd = unit.end;
     }
-    return text.slice(0, shownEnd);
+    return shownEnd;
+  };
+}
+
+/**
+ * Returns a function that gives the part of `text` to light up while the
+ * original goes from fraction `from` to `to` (0–1): the words createRevealer
+ * would add between the two, or the last word shown when it adds none. As
+ * [start, end) in `text`; from 0 the part starts at the beginning.
+ */
+export function createLighter(text: string, locale?: string): (from: number, to: number) => [number, number] {
+  const units = revealUnits(text, locale);
+  const shownEnd = createShownEnd(text, locale);
+  return (from, to) => {
+    const end = shownEnd(to);
+    let start = from > 0 ? shownEnd(from) : 0;
+    if (start >= end) {
+      // Nothing new this step: keep the last word shown lit.
+      const last = units.filter((unit) => unit.end <= end).at(-1);
+      start = last ? last.start : 0;
+    }
+    return [Math.min(start, end), end];
   };
 }

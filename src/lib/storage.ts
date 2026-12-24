@@ -3,9 +3,11 @@ import { DEFAULT_CAPTION_SETTINGS, DEFAULT_OUTPUT_LANGUAGES } from './bridge';
 import {
   DEFAULT_BOX_POSITION,
   DEFAULT_PREFIX_STYLE,
+  DEFAULT_STREAM_STYLE,
   DEFAULT_TEXT_DIRECTION,
   type BoxPosition,
   type PrefixStyle,
+  type StreamStyle,
   type TextDirection,
 } from './settings';
 
@@ -108,6 +110,9 @@ export const textDirection = defineItem<TextDirection>('textDirection', DEFAULT_
 
 /** Whether auto-generated captions appear word by word, or each line whole. */
 export const streamWords = defineItem<boolean>('streamWords', DEFAULT_CAPTION_SETTINGS.streamWords);
+
+/** How streamed words show: appearing one by one, or lighting up in a line shown whole. */
+export const streamStyle = defineItem<StreamStyle>('streamStyle', DEFAULT_STREAM_STYLE);
 
 /** Where the caption box sits on the video. */
 export const captionPosition = defineItem<BoxPosition>('captionPosition', DEFAULT_BOX_POSITION);

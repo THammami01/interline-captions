@@ -10,6 +10,7 @@ describe('parseCaptionSettings', () => {
       prefix: 'dash',
       direction: 'rtl',
       streamWords: false,
+      streamStyle: 'fill',
       position: 'top-left',
       signedIn: true,
     };
@@ -22,6 +23,7 @@ describe('parseCaptionSettings', () => {
     expect(parseCaptionSettings('{"outputLanguages":[7,""],"showCcLanguage":1}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"position":"middle"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"direction":"up"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
+    expect(parseCaptionSettings('{"streamStyle":"glow"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{"enabled":"off"}')).toEqual(DEFAULT_CAPTION_SETTINGS);
     expect(parseCaptionSettings('{}')).toEqual(DEFAULT_CAPTION_SETTINGS);
   });

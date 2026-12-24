@@ -2,13 +2,14 @@ import { ChevronDown, Mail, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { isSameLanguage, languageTag } from '@/lib/captions/language';
 import { LANGUAGES } from '@/lib/languages';
-import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle, type TextDirection } from '@/lib/settings';
+import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle, type StreamStyle, type TextDirection } from '@/lib/settings';
 import {
   captionPosition,
   outputLanguages,
   prefixStyle,
   resetItems,
   showCcLanguage,
+  streamStyle,
   streamWords,
   textDirection,
 } from '@/lib/storage';
@@ -21,19 +22,21 @@ export interface SettingsValues {
   prefix: PrefixStyle;
   direction: TextDirection;
   stream: boolean;
+  streamStyle: StreamStyle;
   position: BoxPosition;
 }
 
 export async function loadSettings(): Promise<SettingsValues> {
-  const [languages, showCc, prefix, direction, stream, position] = await Promise.all([
+  const [languages, showCc, prefix, direction, stream, style, position] = await Promise.all([
     outputLanguages.get(),
     showCcLanguage.get(),
     prefixStyle.get(),
     textDirection.get(),
     streamWords.get(),
+    streamStyle.get(),
     captionPosition.get(),
   ]);
-  return { languages, showCc, prefix, direction, stream, position };
+  return { languages, showCc, prefix, direction, stream, streamStyle: style, position };
 }
 
 /** One row per language, '' for a row with none picked; Language 2 always has a row. */
@@ -57,6 +60,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
   const [prefix, setPrefix] = useState(initial.prefix);
   const [direction, setDirection] = useState(initial.direction);
   const [stream, setStream] = useState(initial.stream);
+  const [style, setStyle] = useState(initial.streamStyle);
   const [position, setPosition] = useState(initial.position);
 
   // Open YouTube tabs pick these up immediately.
@@ -90,9 +94,15 @@ export function Settings({ initial, onBack }: SettingsProps) {
     void textDirection.set(value);
   }
 
-  function chooseStream(on: boolean) {
+  // One row for both settings: Off turns streaming off and keeps the style for next time.
+  function chooseStreaming(value: StreamStyle | 'off') {
+    const on = value !== 'off';
     setStream(on);
     void streamWords.set(on);
+    if (on) {
+      setStyle(value);
+      void streamStyle.set(value);
+    }
   }
 
   function choosePosition(spot: BoxPosition) {
@@ -106,8 +116,9 @@ export function Settings({ initial, onBack }: SettingsProps) {
     setPrefix(prefixStyle.fallback);
     setDirection(textDirection.fallback);
     setStream(streamWords.fallback);
+    setStyle(streamStyle.fallback);
     setPosition(captionPosition.fallback);
-    void resetItems([outputLanguages, showCcLanguage, prefixStyle, textDirection, streamWords, captionPosition]);
+    void resetItems([outputLanguages, showCcLanguage, prefixStyle, textDirection, streamWords, streamStyle, captionPosition]);
   }
 
   const firstTag = languageTag(rows[0] ?? '');
@@ -204,11 +215,17 @@ export function Settings({ initial, onBack }: SettingsProps) {
             value={direction}
             onChange={chooseDirection}
           />
-          <ToggleRow
+          <ChoiceRow<StreamStyle | 'off'>
             label="Stream words"
             description="No effect if YouTube doesn't stream them."
-            checked={stream}
-            onChange={chooseStream}
+            choices={[
+              { value: 'off', label: 'Off', description: 'Each line shows whole' },
+              { value: 'appear', label: 'Appear', description: 'Words appear as they are spoken' },
+              { value: 'fill', label: 'Fill', description: 'Whole line; spoken words light up and stay lit' },
+              { value: 'word', label: 'Word', description: 'Whole line; only the word being spoken is lit' },
+            ]}
+            value={stream ? style : 'off'}
+            onChange={chooseStreaming}
           />
         </div>
       </section>

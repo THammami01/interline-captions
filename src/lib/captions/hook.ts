@@ -173,6 +173,7 @@ function createTrackBuilder(getSettings: () => Promise<CaptionSettings>): Build 
         prefix: settings.prefix,
         direction: settings.direction,
         streamWords: settings.streamWords,
+        streamStyle: settings.streamStyle,
         position: settings.position,
       });
       return JSON.stringify(merged);
