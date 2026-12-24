@@ -1,6 +1,6 @@
 # Interline privacy policy
 
-Last updated: 20 December 2026
+Last updated: 24 December 2026
 
 Interline is a Chrome extension that shows YouTube captions in several languages at once. This policy explains what
 data it handles, why, and who else handles it.
@@ -20,7 +20,7 @@ contact@tarekhammami.com.
 | Data | Why | Legal basis (GDPR) |
 | --- | --- | --- |
 | Your email address | To create your account and email you sign-in codes | Providing the service you asked for (Art. 6(1)(b)) |
-| Whether you ticked "Email me about updates", when, and the exact words you agreed to | To email you about Interline, and to be able to show you agreed | Your consent (Art. 6(1)(a)); keeping proof of it is a legal obligation (Art. 6(1)(c)) |
+| Whether you ticked "Email me about updates", when, and the exact words you agreed to, in the language they were shown in | To email you about Interline, and to be able to show you agreed | Your consent (Art. 6(1)(a)); keeping proof of it is a legal obligation (Art. 6(1)(c)) |
 | When you signed up and signed in, with your IP address and browser type | To keep accounts secure and stop abuse | Our legitimate interest in security (Art. 6(1)(f)) |
 | Emails you send us, for example through Contact Support | To answer you | Our legitimate interest in answering you (Art. 6(1)(f)) |
 
@@ -59,6 +59,8 @@ Two companies process data for us, under their data processing terms:
 
 Both companies are based in the United States. Where they handle data outside Europe, their terms protect it with the
 European Commission's standard contractual clauses. Everything Interline sends travels over encrypted connections.
+
+Emails you send through Contact Support are forwarded to us by Cloudflare and arrive in a Gmail inbox, run by Google.
 
 We don't share your data with anyone else, unless the law requires us to.
 

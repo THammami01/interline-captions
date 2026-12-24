@@ -8,7 +8,7 @@ import { version } from '@@/package.json';
 
 export const APP_NAME = 'interline';
 /** Where "Contact Support" writes to. */
-export const SUPPORT_EMAIL = 'contact@tarekhammami.com';
+export const SUPPORT_EMAIL = 'interline@updates.adfynd.com';
 
 export function extensionVersion(): string {
   try {
