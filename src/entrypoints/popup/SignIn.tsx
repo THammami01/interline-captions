@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { browser } from 'wxt/browser';
 import {
   CODE_LENGTH,
+  DEV_CODE,
+  DEV_SIGN_IN,
   isValidEmail,
   normalizeEmail,
   resendWaitSeconds,
@@ -275,6 +277,7 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
         <h2>Check your email</h2>
         <p>Enter the {CODE_LENGTH}-digit code we sent to</p>
         <strong>{email}</strong>
+        {DEV_SIGN_IN && <p>Development build: no email sent, use {DEV_CODE}.</p>}
       </div>
       <form className="form" onSubmit={submit}>
         <input

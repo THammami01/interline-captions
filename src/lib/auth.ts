@@ -63,8 +63,17 @@ function problemOf(error: AuthError): SignInProblem {
   return 'failed';
 }
 
+/**
+ * Development builds (`npm run dev`, `npm run build:dev`) skip Supabase: no
+ * email goes out, and this code signs in any address. Store builds are made
+ * in production mode, where this is false and the bundler drops the bypass.
+ */
+export const DEV_SIGN_IN = import.meta.env.MODE === 'development';
+export const DEV_CODE = '0'.repeat(CODE_LENGTH);
+
 /** Emails a new sign-in code to `email`, making an account for it the first time. */
 export async function sendCode(email: string): Promise<void> {
+  if (DEV_SIGN_IN) return;
   if (!isBackendConfigured()) throw new SignInError('unavailable');
   const { error } = await supabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
   if (error) throw new SignInError(problemOf(error), { cause: error });
@@ -75,6 +84,7 @@ export async function sendCode(email: string): Promise<void> {
  * email when it matches, and null when the code is wrong or has expired.
  */
 export async function verifyCode(email: string, code: string): Promise<string | null> {
+  if (DEV_SIGN_IN) return code === DEV_CODE ? email : null;
   if (!isBackendConfigured()) throw new SignInError('unavailable');
   const { data, error } = await supabase().auth.verifyOtp({ email, token: code, type: 'email' });
   if (error) {
@@ -98,7 +108,7 @@ const CONSENT_TIMEOUT_MS = 5000;
  * goes ahead either way; an account without the note just isn't emailed.
  */
 export async function recordUpdatesConsent(): Promise<boolean> {
-  if (!isBackendConfigured()) return false;
+  if (DEV_SIGN_IN || !isBackendConfigured()) return false;
   const data = {
     email_updates: true,
     email_updates_agreed_at: new Date().toISOString(),
@@ -122,7 +132,7 @@ export async function recordUpdatesConsent(): Promise<boolean> {
 
 /** Ends this browser's session with Supabase. Signing out of Interline goes ahead even if this fails. */
 export async function endSession(): Promise<void> {
-  if (!isBackendConfigured()) return;
+  if (DEV_SIGN_IN || !isBackendConfigured()) return;
   try {
     await supabase().auth.signOut({ scope: 'local' });
   } catch {
