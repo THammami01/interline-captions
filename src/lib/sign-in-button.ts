@@ -21,7 +21,12 @@ const STYLE = `
   all: initial;
   position: absolute;
   top: 12px;
+  /* Spans the player, with the button at its right end: a translation too long
+     for a small player is cut short instead of running off the video. */
+  left: ${EDGE_GAP_PX}px;
   right: ${EDGE_GAP_PX}px;
+  display: flex;
+  justify-content: flex-end;
   /* Above the video, the captions and YouTube's overlays (59), whose top row
      spans the player's width and would take the button's clicks; below its
      menus and panels (73 and up). */
@@ -38,6 +43,7 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   height: 28px;
   padding: 0 11px;
   border: 0;
@@ -73,8 +79,19 @@ button:focus-visible {
   transition: opacity 0.1s cubic-bezier(0.4, 0, 1, 1);
 }
 
+span {
+  overflow: hidden;
+  line-height: 18px; /* room for the letters that reach below the line */
+  text-overflow: ellipsis;
+}
+
 svg {
   flex: none;
+}
+
+/* The arrow points the way the text runs. */
+button[dir='rtl'] svg {
+  transform: scaleX(-1);
 }
 `;
 
@@ -97,7 +114,9 @@ export function createSignInButton(onClick: () => void): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   applyUiLanguage(button);
-  button.append(logInIcon(), t('signInButton'));
+  const label = document.createElement('span');
+  label.textContent = t('signInButton');
+  button.append(logInIcon(), label);
   button.addEventListener('click', onClick);
   root.append(style, button);
 

@@ -50,6 +50,11 @@ html[dir='rtl'] .section-label {
   letter-spacing: 0;
 }
 
+/* Back and sign out: their arrows point the way the text runs. */
+html[dir='rtl'] :is(.back-button, .account) svg {
+  transform: scaleX(-1);
+}
+
 h1,
 h2,
 h3,
