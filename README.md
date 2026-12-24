@@ -10,7 +10,7 @@ Sign-in runs on [Supabase](https://supabase.com), with emails sent through [Rese
 
 ▶ Watch the demo (9 s)
 
-https://github.com/user-attachments/assets/a1c52a9a-8f72-48bb-82f0-fca8c7a09baf
+https://github.com/user-attachments/assets/a020292b-13b4-41ba-b5ce-16c7382dc502
 
 - Pick up to five languages and their order. YouTube translates the captions into each one.
 - Add the language picked in YouTube's CC menu as a last line, or leave it out.
