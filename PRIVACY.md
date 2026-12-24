@@ -3,7 +3,7 @@
 Last updated: 24 December 2026
 
 Interline is a Chrome extension that shows YouTube captions in several languages at once. This policy explains what
-data it handles, why, and who else handles it.
+data the extension and its website handle, why, and who else handles it.
 
 Interline is made by Tarek Hammami, who is responsible for your data ("we" below). For questions and requests, email
 contact@tarekhammami.com.
@@ -49,9 +49,22 @@ YouTube's captions menu.
 Interline doesn't record which videos you watch. It doesn't send captions, page content or your browsing history to us
 or anyone else.
 
+## On our website
+
+Interline's website, builtby.tarekhammami.com, sets no cookies and uses no analytics.
+
+When you open a page, our host, Vercel, gets your IP address, your browser type and the page you asked for. It needs
+them to send you the page and keep the site secure, which is our legitimate interest (Art. 6(1)(f)). Vercel is based in
+the United States. It says it protects data from Europe under the EU-US Data Privacy Framework and with standard
+contractual clauses.
+
+The demo video loads only if you press play. Your browser then connects to YouTube, run by Google, which gets your IP
+address and may store data in your browser. By pressing play, you agree to that (Art. 6(1)(a)).
+[Google's privacy policy](https://policies.google.com/privacy) covers what it does with that data.
+
 ## Who else handles your data
 
-Two companies process data for us, under their data processing terms:
+Besides our website's host, two companies process data for us, under their data processing terms:
 
 - **Supabase** runs Interline's sign-in, and stores accounts on servers in Europe.
 - **Resend** sends our emails: sign-in codes and, if you asked for them, emails about Interline. It sends them from
@@ -60,7 +73,7 @@ Two companies process data for us, under their data processing terms:
 Both companies are based in the United States. Where they handle data outside Europe, their terms protect it with the
 European Commission's standard contractual clauses. Everything Interline sends travels over encrypted connections.
 
-Emails you send through Contact Support are forwarded to us by Cloudflare and arrive in a Gmail inbox, run by Google.
+Emails you send to contact@tarekhammami.com are forwarded to us by Namecheap and arrive in a Gmail inbox, run by Google.
 
 We don't share your data with anyone else, unless the law requires us to.
 
@@ -75,6 +88,7 @@ new features and important changes. To stop them, use the unsubscribe link in an
 - The record of your agreement to emails about updates: while your account exists, as proof, even after you
   unsubscribe.
 - Resend's log of the emails it sent you: for a limited time, as set by Resend.
+- Vercel's records of visits to our website: for a limited time, as set by Vercel.
 - Emails you send us: until we no longer need them to answer you.
 
 ## Your rights
