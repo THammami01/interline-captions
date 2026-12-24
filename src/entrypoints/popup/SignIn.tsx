@@ -10,28 +10,26 @@ import {
   resendWaitSeconds,
   sendCode,
   SignInError,
-  UPDATES_CONSENT_TEXT,
   verifyCode,
 } from '@/lib/auth';
 import { isGoogleSignInConfigured } from '@/lib/backend';
+import { t } from '@/lib/i18n';
 import { GOOGLE_SIGN_IN, type GoogleSignInMessage } from '@/lib/messages';
 import { BackHeader } from './ui';
-
-const GOOGLE_FAILED = "Google sign-in didn't work. Try again, or use your email.";
 
 /** What to say when a code couldn't be sent. */
 function sendFailure(error: unknown): string {
   switch (error instanceof SignInError ? error.problem : 'failed') {
     case 'unavailable':
-      return "Sign-in isn't set up in this version.";
+      return t('sendUnavailable');
     case 'too-soon':
-      return 'Wait a minute before asking for another code.';
+      return t('sendTooSoon');
     case 'bad-email':
-      return "That email address can't be used.";
+      return t('sendBadEmail');
     case 'temporary-email':
-      return "Temporary email addresses can't be used. Try your usual one.";
+      return t('sendTemporaryEmail');
     default:
-      return "Couldn't send the code. Try again.";
+      return t('sendFailed');
   }
 }
 
@@ -59,7 +57,7 @@ export function EmailStep({ initialEmail, initialConsent, googleFailed, onBack, 
   const [consent, setConsent] = useState(initialConsent);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [googleError, setGoogleError] = useState(googleFailed ? GOOGLE_FAILED : '');
+  const [googleError, setGoogleError] = useState(googleFailed ? t('googleFailed') : '');
   const [openingGoogle, setOpeningGoogle] = useState(false);
   const valid = isValidEmail(email);
 
@@ -92,32 +90,32 @@ export function EmailStep({ initialEmail, initialConsent, googleFailed, onBack, 
 
   return (
     <main className="screen">
-      <BackHeader title="Sign in" onBack={onBack} />
+      <BackHeader title={t('signIn')} onBack={onBack} />
       {isGoogleSignInConfigured() && (
         <>
           <button type="button" className="button button-google" disabled={openingGoogle} onClick={continueWithGoogle}>
             <GoogleLogo />
-            {openingGoogle ? 'Opening Google…' : 'Continue with Google'}
+            {openingGoogle ? t('openingGoogle') : t('continueWithGoogle')}
           </button>
           {googleError && (
             <p className="form-error" role="alert">
               {googleError}
             </p>
           )}
-          <p className="or">or</p>
+          <p className="or">{t('or')}</p>
         </>
       )}
       <p className="lede">
-        Enter your email.
+        {t('enterEmail')}
         <br />
-        We'll send you a sign-in code.
+        {t('willSendCode')}
       </p>
       <form className="form" onSubmit={submit}>
         <input
           className="input"
           type="email"
           placeholder="you@example.com"
-          aria-label="Email"
+          aria-label={t('email')}
           autoFocus
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -129,7 +127,7 @@ export function EmailStep({ initialEmail, initialConsent, googleFailed, onBack, 
         )}
         <ConsentBoxes consent={consent} onChange={setConsent} />
         <button type="submit" className="button button-primary" disabled={!valid || !consent.codes || sending}>
-          {sending ? 'Sending…' : 'Send code'}
+          {sending ? t('sending') : t('sendCode')}
         </button>
       </form>
     </main>
@@ -156,7 +154,7 @@ function ConsentBoxes({ consent, onChange }: { consent: Consent; onChange: (next
           checked={all}
           onChange={() => onChange({ updates: !all, codes: !all })}
         />
-        Agree to all
+        {t('agreeToAll')}
       </label>
       <label className="consent-item">
         <input
@@ -166,8 +164,8 @@ function ConsentBoxes({ consent, onChange }: { consent: Consent; onChange: (next
           onChange={(event) => onChange({ ...consent, updates: event.target.checked })}
         />
         <span>
-          {UPDATES_CONSENT_TEXT}
-          <span className="consent-note">Unsubscribe anytime.</span>
+          {t('emailUpdates')}
+          <span className="consent-note">{t('unsubscribeAnytime')}</span>
         </span>
       </label>
       <label className="consent-item">
@@ -177,9 +175,7 @@ function ConsentBoxes({ consent, onChange }: { consent: Consent; onChange: (next
           checked={consent.codes}
           onChange={(event) => onChange({ ...consent, codes: event.target.checked })}
         />
-        <span>
-          Email me sign-in codes
-        </span>
+        <span>{t('emailCodes')}</span>
       </label>
     </div>
   );
@@ -239,8 +235,8 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
       setVerifying(false);
       setError(
         failure instanceof SignInError && failure.problem === 'too-soon'
-          ? 'Too many tries. Wait a minute, then try again.'
-          : "Couldn't check the code. Try again.",
+          ? t('tooManyTries')
+          : t('checkFailed'),
       );
       return;
     }
@@ -249,7 +245,7 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
       return;
     }
     setVerifying(false);
-    setError("That code didn't work or has expired.");
+    setError(t('codeRejected'));
     // After the re-render that enables the input again.
     setTimeout(() => input.current?.select());
   }
@@ -271,11 +267,11 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
 
   return (
     <main className="screen">
-      <BackHeader title="Sign in" onBack={onBack} />
+      <BackHeader title={t('signIn')} onBack={onBack} />
       <div className="check-email">
         <Mail size={29} />
-        <h2>Check your email</h2>
-        <p>Enter the {CODE_LENGTH}-digit code we sent to</p>
+        <h2>{t('checkYourEmail')}</h2>
+        <p>{t('enterCodeSentTo', { n: CODE_LENGTH })}</p>
         <strong>{email}</strong>
         {DEV_SIGN_IN && <p>Development build: no email sent, use {DEV_CODE}.</p>}
       </div>
@@ -286,7 +282,7 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder={'0'.repeat(CODE_LENGTH)}
-          aria-label={`${CODE_LENGTH}-digit code`}
+          aria-label={t('codeLabel', { n: CODE_LENGTH })}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'code-error' : undefined}
           maxLength={CODE_LENGTH}
@@ -304,11 +300,11 @@ export function CodeStep({ email, sentAt, onBack, onResent, onVerified }: CodeSt
           </p>
         )}
         <button type="submit" className="button button-primary" disabled={code.length !== CODE_LENGTH || verifying}>
-          {verifying ? 'Verifying…' : 'Verify'}
+          {verifying ? t('verifying') : t('verify')}
         </button>
       </form>
       <button type="button" className="text-button" onClick={resend} disabled={resendWait > 0 || resending}>
-        {resending ? 'Sending…' : resendWait > 0 ? `Resend code in ${resendWait}s` : 'Resend code'}
+        {resending ? t('sending') : resendWait > 0 ? t('resendIn', { s: resendWait }) : t('resendCode')}
       </button>
     </main>
   );

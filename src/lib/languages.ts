@@ -32,3 +32,32 @@ export const LANGUAGES: Language[] = TABLE.trim()
     const space = entry.indexOf(' ');
     return { code: entry.slice(0, space), name: entry.slice(space + 1) };
   });
+
+/** YouTube's codes that the browser's language names know under another. */
+const NAME_CODES: Record<string, string> = { iw: 'he' };
+
+/**
+ * `languages` named in `displayLanguage` (the interface's) and sorted for it.
+ * Where the browser has no name for a language, YouTube's English one stays.
+ */
+export function localizeLanguages(languages: readonly Language[], displayLanguage: string): Language[] {
+  let names: Intl.DisplayNames | null = null;
+  try {
+    names = new Intl.DisplayNames([displayLanguage], { type: 'language', fallback: 'none' });
+  } catch {
+    // An engine without display names: English it is.
+  }
+  const named = languages.map((language) => {
+    let name: string | undefined;
+    try {
+      name = names?.of(NAME_CODES[language.code] ?? language.code);
+    } catch {
+      name = undefined;
+    }
+    // Names are lower case in some languages ("allemand"); a list starts each with a capital.
+    const shown = name ? name.charAt(0).toLocaleUpperCase(displayLanguage) + name.slice(1) : language.name;
+    return { code: language.code, name: shown };
+  });
+  const collator = new Intl.Collator([displayLanguage]);
+  return named.sort((a, b) => collator.compare(a.name, b.name));
+}

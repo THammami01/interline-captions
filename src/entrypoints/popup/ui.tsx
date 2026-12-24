@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { browser } from 'wxt/browser';
 import type { BoxPosition } from '@/lib/settings';
 import { BOX_POSITIONS } from '@/lib/settings';
+import { t, type MessageKey } from '@/lib/i18n';
 import { version } from '@@/package.json';
 
 export const APP_NAME = 'interline';
@@ -39,7 +40,7 @@ export function Header({ version }: { version: string }) {
 export function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <header className="back-header">
-      <button type="button" className="icon-button back-button" aria-label="Back" onClick={onBack}>
+      <button type="button" className="icon-button back-button" aria-label={t('back')} onClick={onBack}>
         <ArrowLeft size={16} />
       </button>
       <h1>{title}</h1>
@@ -167,6 +168,15 @@ interface PositionPickerProps {
 }
 
 /** The six spots, on a small frame standing for the video. */
+const POSITION_NAMES: Record<BoxPosition, MessageKey> = {
+  'top-left': 'positionTopLeft',
+  'top-center': 'positionTopCenter',
+  'top-right': 'positionTopRight',
+  'bottom-left': 'positionBottomLeft',
+  'bottom-center': 'positionBottomCenter',
+  'bottom-right': 'positionBottomRight',
+};
+
 export function PositionPicker({ label, value, onChange }: PositionPickerProps) {
   return (
     <div className="positions" role="radiogroup" aria-label={label}>
@@ -176,7 +186,7 @@ export function PositionPicker({ label, value, onChange }: PositionPickerProps) 
           type="button"
           role="radio"
           aria-checked={position === value}
-          aria-label={position.replace('-', ' ')}
+          aria-label={t(POSITION_NAMES[position])}
           className="position"
           data-position={position}
           onClick={() => onChange(position)}

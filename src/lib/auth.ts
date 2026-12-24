@@ -5,6 +5,7 @@
  */
 import type { AuthError } from '@supabase/supabase-js';
 import { isBackendConfigured, supabase } from './backend';
+import { t, uiLanguage } from './i18n';
 
 /** Digits in a sign-in code: Supabase's "Email OTP Length", set to 8. */
 export const CODE_LENGTH = 8;
@@ -96,8 +97,13 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return data.user?.email ?? email;
 }
 
-/** The words next to the updates box, saved with each consent as a record of what was agreed to. */
-export const UPDATES_CONSENT_TEXT = 'Email me about updates';
+/**
+ * The words next to the updates box, as the user saw them (in the interface's
+ * language), saved with each consent as a record of what was agreed to.
+ */
+export function updatesConsentText(): string {
+  return t('emailUpdates');
+}
 
 /** How long saving a consent may take before signing in goes ahead without it. */
 const CONSENT_TIMEOUT_MS = 5000;
@@ -112,7 +118,8 @@ export async function recordUpdatesConsent(): Promise<boolean> {
   const data = {
     email_updates: true,
     email_updates_agreed_at: new Date().toISOString(),
-    email_updates_wording: UPDATES_CONSENT_TEXT,
+    email_updates_wording: updatesConsentText(),
+    email_updates_language: uiLanguage(),
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<false>((resolve) => {

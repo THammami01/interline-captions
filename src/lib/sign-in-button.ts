@@ -5,7 +5,7 @@
  * Types.
  */
 
-export const SIGN_IN_BUTTON_TEXT = "Sign in for multi-language captions — it's free";
+import { applyUiLanguage, t } from './i18n';
 
 /** The popup's font, under a name of its own so nothing on the page clashes with it. */
 const FONT_FAMILY = 'Interline Mono';
@@ -51,6 +51,11 @@ button {
   transition: opacity 0.25s cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* With a monospace font ahead of it, Arabic script shows unjoined: the system font joins it. */
+button[dir='rtl'] {
+  font-family: system-ui, sans-serif;
+}
+
 button:hover {
   background: #1c39bb;
 }
@@ -91,7 +96,8 @@ export function createSignInButton(onClick: () => void): HTMLElement {
   style.textContent = STYLE;
   const button = document.createElement('button');
   button.type = 'button';
-  button.append(logInIcon(), SIGN_IN_BUTTON_TEXT);
+  applyUiLanguage(button);
+  button.append(logInIcon(), t('signInButton'));
   button.addEventListener('click', onClick);
   root.append(style, button);
 

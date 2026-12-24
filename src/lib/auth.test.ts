@@ -9,7 +9,7 @@ import {
   resendWaitSeconds,
   sendCode,
   SignInError,
-  UPDATES_CONSENT_TEXT,
+  updatesConsentText,
   verifyCode,
 } from './auth';
 
@@ -108,8 +108,9 @@ describe('auth', () => {
       email_updates: true,
       email_updates_agreed_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
       email_updates_wording: 'Email me about updates',
+      email_updates_language: 'en',
     });
-    expect(UPDATES_CONSENT_TEXT).toBe('Email me about updates');
+    expect(updatesConsentText()).toBe('Email me about updates');
   });
 
   it("goes on without the consent when it can't be saved", async () => {

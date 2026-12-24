@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "id"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "Teks YouTube dalam beberapa bahasa sekaligus, satu baris per bahasa, di dalam kotak teks YouTube sendiri."
+  },
+  "free": {
+    "message": "Gratis"
+  },
+  "signOut": {
+    "message": "Keluar"
+  },
+  "statusOn": {
+    "message": "Interline aktif"
+  },
+  "statusOff": {
+    "message": "Interline nonaktif"
+  },
+  "onHint": {
+    "message": "Aktifkan teks (CC) di video YouTube mana pun untuk melihatnya dalam bahasa pilihanmu."
+  },
+  "offHint": {
+    "message": "YouTube menampilkan teksnya sendiri sampai kamu mengaktifkan ini lagi."
+  },
+  "taglineTop": {
+    "message": "Teks multibahasa"
+  },
+  "taglineBottom": {
+    "message": "untuk video YouTube apa pun."
+  },
+  "signInToStart": {
+    "message": "Masuk untuk memulai"
+  },
+  "settings": {
+    "message": "Setelan"
+  },
+  "back": {
+    "message": "Kembali"
+  },
+  "outputLanguages": {
+    "message": "Bahasa"
+  },
+  "languageNumber": {
+    "message": "Bahasa {n}"
+  },
+  "none": {
+    "message": "Tidak ada"
+  },
+  "remove": {
+    "message": "Hapus"
+  },
+  "removeLanguage": {
+    "message": "Hapus bahasa {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Pilih Bahasa {n} dulu"
+  },
+  "addLanguage": {
+    "message": "Tambah bahasa"
+  },
+  "showCcLanguage": {
+    "message": "Tampilkan bahasa CC YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "Paling akhir, kecuali dipilih di atas."
+  },
+  "linePrefix": {
+    "message": "Awalan baris"
+  },
+  "prefixTagNote": {
+    "message": "Kode bahasa, seperti [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Tanda pisah"
+  },
+  "prefixNoneNote": {
+    "message": "Tanpa awalan"
+  },
+  "textDirection": {
+    "message": "Arah teks"
+  },
+  "textDirectionNote": {
+    "message": "Default: RTL hanya utk bahasa CC RTL."
+  },
+  "directionDefault": {
+    "message": "Default"
+  },
+  "directionDefaultNote": {
+    "message": "Seperti di YouTube"
+  },
+  "directionLtrNote": {
+    "message": "Kiri ke kanan"
+  },
+  "directionRtlNote": {
+    "message": "Kanan ke kiri"
+  },
+  "streamWords": {
+    "message": "Kata demi kata"
+  },
+  "streamWordsNote": {
+    "message": "Tanpa efek jika YouTube tak mengirimnya."
+  },
+  "streamOff": {
+    "message": "Mati"
+  },
+  "streamOffNote": {
+    "message": "Setiap baris tampil utuh"
+  },
+  "streamAppear": {
+    "message": "Muncul"
+  },
+  "streamAppearNote": {
+    "message": "Kata muncul saat diucapkan"
+  },
+  "streamFill": {
+    "message": "Isi"
+  },
+  "streamFillNote": {
+    "message": "Satu baris utuh; kata yang diucapkan menyala dan tetap menyala"
+  },
+  "streamWord": {
+    "message": "Kata"
+  },
+  "streamWordNote": {
+    "message": "Satu baris utuh; hanya kata yang sedang diucapkan yang menyala"
+  },
+  "captionPosition": {
+    "message": "Posisi teks"
+  },
+  "positionTopLeft": {
+    "message": "Kiri atas"
+  },
+  "positionTopCenter": {
+    "message": "Tengah atas"
+  },
+  "positionTopRight": {
+    "message": "Kanan atas"
+  },
+  "positionBottomLeft": {
+    "message": "Kiri bawah"
+  },
+  "positionBottomCenter": {
+    "message": "Tengah bawah"
+  },
+  "positionBottomRight": {
+    "message": "Kanan bawah"
+  },
+  "resetToDefaults": {
+    "message": "Kembalikan ke default"
+  },
+  "contactSupport": {
+    "message": "Hubungi dukungan"
+  },
+  "signIn": {
+    "message": "Masuk"
+  },
+  "googleFailed": {
+    "message": "Gagal masuk dengan Google. Coba lagi, atau gunakan emailmu."
+  },
+  "sendUnavailable": {
+    "message": "Fitur masuk belum disiapkan di versi ini."
+  },
+  "sendTooSoon": {
+    "message": "Tunggu satu menit sebelum meminta kode lain."
+  },
+  "sendBadEmail": {
+    "message": "Alamat email itu tidak bisa digunakan."
+  },
+  "sendTemporaryEmail": {
+    "message": "Alamat email sementara tidak bisa digunakan. Pakai alamat biasamu."
+  },
+  "sendFailed": {
+    "message": "Kode tidak bisa dikirim. Coba lagi."
+  },
+  "openingGoogle": {
+    "message": "Membuka Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Lanjutkan dengan Google"
+  },
+  "or": {
+    "message": "atau"
+  },
+  "enterEmail": {
+    "message": "Masukkan emailmu."
+  },
+  "willSendCode": {
+    "message": "Kami akan mengirimkan kode masuk."
+  },
+  "email": {
+    "message": "Email"
+  },
+  "agreeToAll": {
+    "message": "Setujui semua"
+  },
+  "emailUpdates": {
+    "message": "Kirimi saya info pembaruan"
+  },
+  "unsubscribeAnytime": {
+    "message": "Bisa berhenti kapan saja."
+  },
+  "emailCodes": {
+    "message": "Kirimi saya kode masuk"
+  },
+  "sending": {
+    "message": "Mengirim…"
+  },
+  "sendCode": {
+    "message": "Kirim kode"
+  },
+  "tooManyTries": {
+    "message": "Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi."
+  },
+  "checkFailed": {
+    "message": "Kode tidak bisa diperiksa. Coba lagi."
+  },
+  "codeRejected": {
+    "message": "Kode itu salah atau sudah kedaluwarsa."
+  },
+  "checkYourEmail": {
+    "message": "Cek emailmu"
+  },
+  "enterCodeSentTo": {
+    "message": "Masukkan kode {n} digit yang kami kirim ke"
+  },
+  "codeLabel": {
+    "message": "Kode {n} digit"
+  },
+  "verifying": {
+    "message": "Memeriksa…"
+  },
+  "verify": {
+    "message": "Verifikasi"
+  },
+  "resendIn": {
+    "message": "Kirim ulang dalam {s} dtk"
+  },
+  "resendCode": {
+    "message": "Kirim ulang kode"
+  },
+  "signInButton": {
+    "message": "Masuk untuk teks multibahasa — gratis"
+  }
+}

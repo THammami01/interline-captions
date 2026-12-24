@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "en"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "YouTube captions in several languages at once, one line per language, inside YouTube's own caption box."
+  },
+  "free": {
+    "message": "Free"
+  },
+  "signOut": {
+    "message": "Sign out"
+  },
+  "statusOn": {
+    "message": "Interline is on"
+  },
+  "statusOff": {
+    "message": "Interline is off"
+  },
+  "onHint": {
+    "message": "Turn on captions (CC) in any YouTube video to see them in your chosen languages."
+  },
+  "offHint": {
+    "message": "YouTube shows its own captions until you turn this back on."
+  },
+  "taglineTop": {
+    "message": "Multi-language captions"
+  },
+  "taglineBottom": {
+    "message": "for any YouTube video."
+  },
+  "signInToStart": {
+    "message": "Sign in to get started"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "outputLanguages": {
+    "message": "Output languages"
+  },
+  "languageNumber": {
+    "message": "Language {n}"
+  },
+  "none": {
+    "message": "None"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "removeLanguage": {
+    "message": "Remove language {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Pick Language {n} first"
+  },
+  "addLanguage": {
+    "message": "Add language"
+  },
+  "showCcLanguage": {
+    "message": "Show YouTube's CC language"
+  },
+  "showCcLanguageNote": {
+    "message": "Shown last, unless it's selected above."
+  },
+  "linePrefix": {
+    "message": "Line prefix"
+  },
+  "prefixTagNote": {
+    "message": "Language code, like [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Dash"
+  },
+  "prefixNoneNote": {
+    "message": "No prefix"
+  },
+  "textDirection": {
+    "message": "Text direction"
+  },
+  "textDirectionNote": {
+    "message": "Default: RTL only for an RTL CC language."
+  },
+  "directionDefault": {
+    "message": "Default"
+  },
+  "directionDefaultNote": {
+    "message": "As YouTube shows it"
+  },
+  "directionLtrNote": {
+    "message": "Left to right"
+  },
+  "directionRtlNote": {
+    "message": "Right to left"
+  },
+  "streamWords": {
+    "message": "Stream words"
+  },
+  "streamWordsNote": {
+    "message": "No effect if YouTube doesn't stream them."
+  },
+  "streamOff": {
+    "message": "Off"
+  },
+  "streamOffNote": {
+    "message": "Each line shows whole"
+  },
+  "streamAppear": {
+    "message": "Appear"
+  },
+  "streamAppearNote": {
+    "message": "Words appear as they are spoken"
+  },
+  "streamFill": {
+    "message": "Fill"
+  },
+  "streamFillNote": {
+    "message": "Whole line; spoken words light up and stay lit"
+  },
+  "streamWord": {
+    "message": "Word"
+  },
+  "streamWordNote": {
+    "message": "Whole line; only the word being spoken is lit"
+  },
+  "captionPosition": {
+    "message": "Caption position"
+  },
+  "positionTopLeft": {
+    "message": "Top left"
+  },
+  "positionTopCenter": {
+    "message": "Top centre"
+  },
+  "positionTopRight": {
+    "message": "Top right"
+  },
+  "positionBottomLeft": {
+    "message": "Bottom left"
+  },
+  "positionBottomCenter": {
+    "message": "Bottom centre"
+  },
+  "positionBottomRight": {
+    "message": "Bottom right"
+  },
+  "resetToDefaults": {
+    "message": "Reset to defaults"
+  },
+  "contactSupport": {
+    "message": "Contact Support"
+  },
+  "signIn": {
+    "message": "Sign in"
+  },
+  "googleFailed": {
+    "message": "Google sign-in didn't work. Try again, or use your email."
+  },
+  "sendUnavailable": {
+    "message": "Sign-in isn't set up in this version."
+  },
+  "sendTooSoon": {
+    "message": "Wait a minute before asking for another code."
+  },
+  "sendBadEmail": {
+    "message": "That email address can't be used."
+  },
+  "sendTemporaryEmail": {
+    "message": "Temporary email addresses can't be used. Try your usual one."
+  },
+  "sendFailed": {
+    "message": "Couldn't send the code. Try again."
+  },
+  "openingGoogle": {
+    "message": "Opening Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Continue with Google"
+  },
+  "or": {
+    "message": "or"
+  },
+  "enterEmail": {
+    "message": "Enter your email."
+  },
+  "willSendCode": {
+    "message": "We'll send you a sign-in code."
+  },
+  "email": {
+    "message": "Email"
+  },
+  "agreeToAll": {
+    "message": "Agree to all"
+  },
+  "emailUpdates": {
+    "message": "Email me about updates"
+  },
+  "unsubscribeAnytime": {
+    "message": "Unsubscribe anytime."
+  },
+  "emailCodes": {
+    "message": "Email me sign-in codes"
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "sendCode": {
+    "message": "Send code"
+  },
+  "tooManyTries": {
+    "message": "Too many tries. Wait a minute, then try again."
+  },
+  "checkFailed": {
+    "message": "Couldn't check the code. Try again."
+  },
+  "codeRejected": {
+    "message": "That code didn't work or has expired."
+  },
+  "checkYourEmail": {
+    "message": "Check your email"
+  },
+  "enterCodeSentTo": {
+    "message": "Enter the {n}-digit code we sent to"
+  },
+  "codeLabel": {
+    "message": "{n}-digit code"
+  },
+  "verifying": {
+    "message": "Verifying…"
+  },
+  "verify": {
+    "message": "Verify"
+  },
+  "resendIn": {
+    "message": "Resend code in {s}s"
+  },
+  "resendCode": {
+    "message": "Resend code"
+  },
+  "signInButton": {
+    "message": "Sign in for multi-language captions — it's free"
+  }
+}

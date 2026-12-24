@@ -39,6 +39,17 @@ html body {
   line-height: 1.3;
 }
 
+/* With a monospace font anywhere ahead of it, Chrome draws Arabic script
+   letter by letter, unjoined: right-to-left languages use the system's font. */
+html[dir='rtl'] body {
+  font-family: system-ui, sans-serif;
+}
+
+/* Spaced letters would break joined scripts apart too. */
+html[dir='rtl'] .section-label {
+  letter-spacing: 0;
+}
+
 h1,
 h2,
 h3,
@@ -369,7 +380,8 @@ button {
 /* Indented a little under "Agree to all": 12px past its box, which sits 13px in. */
 .consent-item {
   align-items: flex-start;
-  padding: 0 12px 0 25px;
+  padding-block: 0;
+  padding-inline: 25px 12px;
   line-height: 16px;
 }
 
@@ -494,8 +506,8 @@ button {
 
 .section-label {
   height: 15px;
-  padding-left: 8px;
-  border-left: 2px solid var(--blue);
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--blue);
   color: var(--muted);
   font-size: 10px;
   font-weight: 600;
@@ -512,7 +524,8 @@ button {
 .select select {
   width: 100%;
   height: 31.5px;
-  padding: 0 24px 0 12px;
+  padding-block: 0;
+  padding-inline: 12px 24px;
   border: 1px solid var(--border);
   background: #fff;
   appearance: none;
@@ -522,7 +535,7 @@ button {
 .select svg {
   position: absolute;
   top: 50%;
-  right: 1px;
+  inset-inline-end: 1px;
   translate: 0 -50%;
   pointer-events: none;
 }
@@ -573,7 +586,7 @@ button {
   gap: 4px;
   width: fit-content;
   height: 28px;
-  margin-left: 20px; /* lines up with the selects */
+  margin-inline-start: 20px; /* lines up with the selects */
   padding: 0 1px;
   border: 0;
   background: none;
@@ -663,7 +676,7 @@ button {
 }
 
 .choice + .choice {
-  margin-left: -1px;
+  margin-inline-start: -1px;
 }
 
 .choice:hover {

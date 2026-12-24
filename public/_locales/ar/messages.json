@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "ar"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "ترجمات YouTube بعدة لغات في آن واحد، سطر لكل لغة، داخل مربع الترجمة في YouTube نفسه."
+  },
+  "free": {
+    "message": "مجاني"
+  },
+  "signOut": {
+    "message": "تسجيل الخروج"
+  },
+  "statusOn": {
+    "message": "Interline مفعّل"
+  },
+  "statusOff": {
+    "message": "Interline متوقف"
+  },
+  "onHint": {
+    "message": "فعّل الترجمة (CC) في أي فيديو على YouTube لتراها باللغات التي اخترتها."
+  },
+  "offHint": {
+    "message": "يعرض YouTube ترجمته الخاصة إلى أن تعيد تفعيل هذا."
+  },
+  "taglineTop": {
+    "message": "ترجمات بعدة لغات"
+  },
+  "taglineBottom": {
+    "message": "لأي فيديو على YouTube."
+  },
+  "signInToStart": {
+    "message": "سجّل الدخول للبدء"
+  },
+  "settings": {
+    "message": "الإعدادات"
+  },
+  "back": {
+    "message": "رجوع"
+  },
+  "outputLanguages": {
+    "message": "اللغات"
+  },
+  "languageNumber": {
+    "message": "اللغة {n}"
+  },
+  "none": {
+    "message": "لا شيء"
+  },
+  "remove": {
+    "message": "إزالة"
+  },
+  "removeLanguage": {
+    "message": "إزالة اللغة {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "اختر اللغة {n} أولًا"
+  },
+  "addLanguage": {
+    "message": "إضافة لغة"
+  },
+  "showCcLanguage": {
+    "message": "إظهار لغة CC في YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "في الأخير، ما لم تكن مختارة أعلاه."
+  },
+  "linePrefix": {
+    "message": "بادئة السطر"
+  },
+  "prefixTagNote": {
+    "message": "رمز اللغة، مثل [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "شرطة"
+  },
+  "prefixNoneNote": {
+    "message": "بلا بادئة"
+  },
+  "textDirection": {
+    "message": "اتجاه النص"
+  },
+  "textDirectionNote": {
+    "message": "الافتراضي: RTL فقط للغة CC من اليمين."
+  },
+  "directionDefault": {
+    "message": "افتراضي"
+  },
+  "directionDefaultNote": {
+    "message": "كما يعرضه YouTube"
+  },
+  "directionLtrNote": {
+    "message": "من اليسار إلى اليمين"
+  },
+  "directionRtlNote": {
+    "message": "من اليمين إلى اليسار"
+  },
+  "streamWords": {
+    "message": "كلمة بكلمة"
+  },
+  "streamWordsNote": {
+    "message": "لا أثر له إن لم يرسلها YouTube."
+  },
+  "streamOff": {
+    "message": "إيقاف"
+  },
+  "streamOffNote": {
+    "message": "يظهر كل سطر كاملًا"
+  },
+  "streamAppear": {
+    "message": "ظهور"
+  },
+  "streamAppearNote": {
+    "message": "تظهر الكلمات أثناء نطقها"
+  },
+  "streamFill": {
+    "message": "تعبئة"
+  },
+  "streamFillNote": {
+    "message": "السطر كاملًا؛ تضيء الكلمات المنطوقة وتبقى مضيئة"
+  },
+  "streamWord": {
+    "message": "كلمة"
+  },
+  "streamWordNote": {
+    "message": "السطر كاملًا؛ تضيء الكلمة المنطوقة فقط"
+  },
+  "captionPosition": {
+    "message": "موضع الترجمة"
+  },
+  "positionTopLeft": {
+    "message": "أعلى اليسار"
+  },
+  "positionTopCenter": {
+    "message": "أعلى الوسط"
+  },
+  "positionTopRight": {
+    "message": "أعلى اليمين"
+  },
+  "positionBottomLeft": {
+    "message": "أسفل اليسار"
+  },
+  "positionBottomCenter": {
+    "message": "أسفل الوسط"
+  },
+  "positionBottomRight": {
+    "message": "أسفل اليمين"
+  },
+  "resetToDefaults": {
+    "message": "استعادة الإعدادات الافتراضية"
+  },
+  "contactSupport": {
+    "message": "التواصل مع الدعم"
+  },
+  "signIn": {
+    "message": "تسجيل الدخول"
+  },
+  "googleFailed": {
+    "message": "تعذّر تسجيل الدخول عبر Google. حاول مجددًا أو استخدم بريدك الإلكتروني."
+  },
+  "sendUnavailable": {
+    "message": "تسجيل الدخول غير مُعدّ في هذا الإصدار."
+  },
+  "sendTooSoon": {
+    "message": "انتظر دقيقة قبل طلب رمز آخر."
+  },
+  "sendBadEmail": {
+    "message": "لا يمكن استخدام عنوان البريد هذا."
+  },
+  "sendTemporaryEmail": {
+    "message": "لا يمكن استخدام عناوين البريد المؤقتة. استخدم عنوانك المعتاد."
+  },
+  "sendFailed": {
+    "message": "تعذّر إرسال الرمز. حاول مجددًا."
+  },
+  "openingGoogle": {
+    "message": "جارٍ فتح Google…"
+  },
+  "continueWithGoogle": {
+    "message": "المتابعة عبر Google"
+  },
+  "or": {
+    "message": "أو"
+  },
+  "enterEmail": {
+    "message": "أدخل بريدك الإلكتروني."
+  },
+  "willSendCode": {
+    "message": "سنرسل إليك رمز تسجيل الدخول."
+  },
+  "email": {
+    "message": "البريد الإلكتروني"
+  },
+  "agreeToAll": {
+    "message": "الموافقة على الكل"
+  },
+  "emailUpdates": {
+    "message": "راسلني بشأن التحديثات"
+  },
+  "unsubscribeAnytime": {
+    "message": "يمكنك إلغاء الاشتراك في أي وقت."
+  },
+  "emailCodes": {
+    "message": "راسلني برموز تسجيل الدخول"
+  },
+  "sending": {
+    "message": "جارٍ الإرسال…"
+  },
+  "sendCode": {
+    "message": "إرسال الرمز"
+  },
+  "tooManyTries": {
+    "message": "محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا."
+  },
+  "checkFailed": {
+    "message": "تعذّر التحقق من الرمز. حاول مجددًا."
+  },
+  "codeRejected": {
+    "message": "هذا الرمز غير صحيح أو انتهت صلاحيته."
+  },
+  "checkYourEmail": {
+    "message": "تحقق من بريدك"
+  },
+  "enterCodeSentTo": {
+    "message": "أدخل الرمز المكوّن من {n} أرقام الذي أرسلناه إلى"
+  },
+  "codeLabel": {
+    "message": "رمز من {n} أرقام"
+  },
+  "verifying": {
+    "message": "جارٍ التحقق…"
+  },
+  "verify": {
+    "message": "تحقق"
+  },
+  "resendIn": {
+    "message": "إعادة الإرسال بعد {s} ث"
+  },
+  "resendCode": {
+    "message": "إعادة إرسال الرمز"
+  },
+  "signInButton": {
+    "message": "سجّل الدخول لترجمات بعدة لغات — مجانًا"
+  }
+}

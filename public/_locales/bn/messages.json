@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "bn"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "YouTube ক্যাপশন একসাথে কয়েকটি ভাষায়, প্রতি ভাষায় এক লাইন, YouTube-এর নিজের ক্যাপশন বক্সে।"
+  },
+  "free": {
+    "message": "ফ্রি"
+  },
+  "signOut": {
+    "message": "সাইন আউট"
+  },
+  "statusOn": {
+    "message": "Interline চালু আছে"
+  },
+  "statusOff": {
+    "message": "Interline বন্ধ আছে"
+  },
+  "onHint": {
+    "message": "আপনার বাছাই করা ভাষায় দেখতে যেকোনো YouTube ভিডিওতে ক্যাপশন (CC) চালু করুন।"
+  },
+  "offHint": {
+    "message": "আবার চালু না করা পর্যন্ত YouTube নিজের ক্যাপশন দেখায়।"
+  },
+  "taglineTop": {
+    "message": "বহুভাষিক ক্যাপশন"
+  },
+  "taglineBottom": {
+    "message": "যেকোনো YouTube ভিডিওর জন্য।"
+  },
+  "signInToStart": {
+    "message": "শুরু করতে সাইন ইন করুন"
+  },
+  "settings": {
+    "message": "সেটিংস"
+  },
+  "back": {
+    "message": "ফিরে যান"
+  },
+  "outputLanguages": {
+    "message": "ভাষা"
+  },
+  "languageNumber": {
+    "message": "ভাষা {n}"
+  },
+  "none": {
+    "message": "কোনোটি না"
+  },
+  "remove": {
+    "message": "সরান"
+  },
+  "removeLanguage": {
+    "message": "ভাষা {n} সরান"
+  },
+  "pickLanguageFirst": {
+    "message": "আগে ভাষা {n} বেছে নিন"
+  },
+  "addLanguage": {
+    "message": "ভাষা যোগ করুন"
+  },
+  "showCcLanguage": {
+    "message": "YouTube-এর CC ভাষা দেখান"
+  },
+  "showCcLanguageNote": {
+    "message": "শেষে, যদি উপরে বাছাই না থাকে।"
+  },
+  "linePrefix": {
+    "message": "লাইন উপসর্গ"
+  },
+  "prefixTagNote": {
+    "message": "ভাষার কোড, যেমন [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "ড্যাশ"
+  },
+  "prefixNoneNote": {
+    "message": "উপসর্গ নেই"
+  },
+  "textDirection": {
+    "message": "লেখার দিক"
+  },
+  "textDirectionNote": {
+    "message": "ডিফল্ট: শুধু RTL CC ভাষায় RTL।"
+  },
+  "directionDefault": {
+    "message": "ডিফল্ট"
+  },
+  "directionDefaultNote": {
+    "message": "YouTube যেভাবে দেখায়"
+  },
+  "directionLtrNote": {
+    "message": "বাঁ থেকে ডানে"
+  },
+  "directionRtlNote": {
+    "message": "ডান থেকে বাঁয়ে"
+  },
+  "streamWords": {
+    "message": "শব্দে শব্দে"
+  },
+  "streamWordsNote": {
+    "message": "YouTube না পাঠালে কোনো প্রভাব নেই।"
+  },
+  "streamOff": {
+    "message": "বন্ধ"
+  },
+  "streamOffNote": {
+    "message": "প্রতিটি লাইন পুরো দেখায়"
+  },
+  "streamAppear": {
+    "message": "আসুক"
+  },
+  "streamAppearNote": {
+    "message": "বলার সাথে সাথে শব্দ দেখা দেয়"
+  },
+  "streamFill": {
+    "message": "ভরাট"
+  },
+  "streamFillNote": {
+    "message": "পুরো লাইন; বলা শব্দ জ্বলে ওঠে ও জ্বলে থাকে"
+  },
+  "streamWord": {
+    "message": "শব্দ"
+  },
+  "streamWordNote": {
+    "message": "পুরো লাইন; শুধু বলা হচ্ছে এমন শব্দ জ্বলে"
+  },
+  "captionPosition": {
+    "message": "ক্যাপশনের অবস্থান"
+  },
+  "positionTopLeft": {
+    "message": "উপরে বাঁয়ে"
+  },
+  "positionTopCenter": {
+    "message": "উপরে মাঝখানে"
+  },
+  "positionTopRight": {
+    "message": "উপরে ডানে"
+  },
+  "positionBottomLeft": {
+    "message": "নিচে বাঁয়ে"
+  },
+  "positionBottomCenter": {
+    "message": "নিচে মাঝখানে"
+  },
+  "positionBottomRight": {
+    "message": "নিচে ডানে"
+  },
+  "resetToDefaults": {
+    "message": "ডিফল্টে ফেরান"
+  },
+  "contactSupport": {
+    "message": "সহায়তায় যোগাযোগ"
+  },
+  "signIn": {
+    "message": "সাইন ইন"
+  },
+  "googleFailed": {
+    "message": "Google দিয়ে সাইন ইন হয়নি। আবার চেষ্টা করুন বা আপনার ইমেল ব্যবহার করুন।"
+  },
+  "sendUnavailable": {
+    "message": "এই সংস্করণে সাইন ইন সেট করা নেই।"
+  },
+  "sendTooSoon": {
+    "message": "নতুন কোড চাওয়ার আগে এক মিনিট অপেক্ষা করুন।"
+  },
+  "sendBadEmail": {
+    "message": "এই ইমেল ঠিকানা ব্যবহার করা যাবে না।"
+  },
+  "sendTemporaryEmail": {
+    "message": "অস্থায়ী ইমেল ঠিকানা চলবে না। আপনার সাধারণ ঠিকানা দিন।"
+  },
+  "sendFailed": {
+    "message": "কোড পাঠানো যায়নি। আবার চেষ্টা করুন।"
+  },
+  "openingGoogle": {
+    "message": "Google খুলছে…"
+  },
+  "continueWithGoogle": {
+    "message": "Google দিয়ে চালিয়ে যান"
+  },
+  "or": {
+    "message": "অথবা"
+  },
+  "enterEmail": {
+    "message": "আপনার ইমেল লিখুন।"
+  },
+  "willSendCode": {
+    "message": "আমরা আপনাকে একটি সাইন-ইন কোড পাঠাব।"
+  },
+  "email": {
+    "message": "ইমেল"
+  },
+  "agreeToAll": {
+    "message": "সবকিছুতে সম্মতি"
+  },
+  "emailUpdates": {
+    "message": "আপডেটের ইমেল পাঠান"
+  },
+  "unsubscribeAnytime": {
+    "message": "যেকোনো সময় আনসাবস্ক্রাইব করুন।"
+  },
+  "emailCodes": {
+    "message": "সাইন-ইন কোড ইমেল করুন"
+  },
+  "sending": {
+    "message": "পাঠানো হচ্ছে…"
+  },
+  "sendCode": {
+    "message": "কোড পাঠান"
+  },
+  "tooManyTries": {
+    "message": "অনেকবার চেষ্টা হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।"
+  },
+  "checkFailed": {
+    "message": "কোড যাচাই করা যায়নি। আবার চেষ্টা করুন।"
+  },
+  "codeRejected": {
+    "message": "এই কোড কাজ করেনি বা মেয়াদ শেষ।"
+  },
+  "checkYourEmail": {
+    "message": "আপনার ইমেল দেখুন"
+  },
+  "enterCodeSentTo": {
+    "message": "আমাদের পাঠানো {n} সংখ্যার কোড লিখুন, পাঠানো হয়েছে"
+  },
+  "codeLabel": {
+    "message": "{n} সংখ্যার কোড"
+  },
+  "verifying": {
+    "message": "যাচাই হচ্ছে…"
+  },
+  "verify": {
+    "message": "যাচাই করুন"
+  },
+  "resendIn": {
+    "message": "{s} সেকেন্ডে আবার পাঠান"
+  },
+  "resendCode": {
+    "message": "আবার কোড পাঠান"
+  },
+  "signInButton": {
+    "message": "বহুভাষিক ক্যাপশনের জন্য সাইন ইন করুন — ফ্রি"
+  }
+}

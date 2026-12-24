@@ -1,7 +1,8 @@
 import { ChevronDown, Mail, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { isSameLanguage, languageTag } from '@/lib/captions/language';
-import { LANGUAGES } from '@/lib/languages';
+import { t, uiLanguage } from '@/lib/i18n';
+import { LANGUAGES, localizeLanguages } from '@/lib/languages';
 import { MAX_OUTPUT_LANGUAGES, type BoxPosition, type PrefixStyle, type StreamStyle, type TextDirection } from '@/lib/settings';
 import {
   captionPosition,
@@ -121,6 +122,7 @@ export function Settings({ initial, onBack }: SettingsProps) {
     void resetItems([outputLanguages, showCcLanguage, prefixStyle, textDirection, streamWords, streamStyle, captionPosition]);
   }
 
+  const languageList = useMemo(() => localizeLanguages(LANGUAGES, uiLanguage()), []);
   const firstTag = languageTag(rows[0] ?? '');
   const emptyRow = rows.indexOf('');
   // Language 1 stays; an empty Language 2 with nothing after it has nothing to remove.
@@ -128,10 +130,10 @@ export function Settings({ initial, onBack }: SettingsProps) {
 
   return (
     <main className="screen settings">
-      <BackHeader title="Settings" onBack={onBack} />
+      <BackHeader title={t('settings')} onBack={onBack} />
 
       <section className="section section-tight">
-        <SectionLabel>Output languages</SectionLabel>
+        <SectionLabel>{t('outputLanguages')}</SectionLabel>
         <ol className="languages">
           {rows.map((code, index) => (
             <li key={index} className="language-row">
@@ -141,11 +143,11 @@ export function Settings({ initial, onBack }: SettingsProps) {
               <label className="select">
                 <select
                   value={code}
-                  aria-label={`Language ${index + 1}`}
+                  aria-label={t('languageNumber', { n: index + 1 })}
                   onChange={(event) => chooseLanguage(index, event.target.value)}
                 >
-                  {index > 0 && <option value="">None</option>}
-                  {LANGUAGES.map((language) => (
+                  {index > 0 && <option value="">{t('none')}</option>}
+                  {languageList.map((language) => (
                     <option
                       key={language.code}
                       value={language.code}
@@ -162,8 +164,8 @@ export function Settings({ initial, onBack }: SettingsProps) {
                 <button
                   type="button"
                   className="icon-button remove-language"
-                  aria-label={`Remove language ${index + 1}`}
-                  title="Remove"
+                  aria-label={t('removeLanguage', { n: index + 1 })}
+                  title={t('remove')}
                   onClick={() => removeLanguage(index)}
                 >
                   <X size={14} />
@@ -180,49 +182,49 @@ export function Settings({ initial, onBack }: SettingsProps) {
             type="button"
             className="add-language"
             disabled={emptyRow !== -1}
-            title={emptyRow !== -1 ? `Pick Language ${emptyRow + 1} first` : undefined}
+            title={emptyRow !== -1 ? t('pickLanguageFirst', { n: emptyRow + 1 }) : undefined}
             onClick={() => changeRows([...rows, ''])}
           >
             <Plus size={14} />
-            Add language
+            {t('addLanguage')}
           </button>
         )}
         <div className="settings-list">
           <ToggleRow
-            label="Show YouTube's CC language"
-            description="Shown last, unless it's selected above."
+            label={t('showCcLanguage')}
+            description={t('showCcLanguageNote')}
             checked={showCc}
             onChange={chooseShowCc}
           />
           <ChoiceRow
-            label="Line prefix"
+            label={t('linePrefix')}
             choices={[
-              { value: 'tag', label: `[${firstTag}]`, description: `Language code, like [${firstTag}]` },
-              { value: 'dash', label: '-', description: 'Dash' },
-              { value: 'none', label: 'None', description: 'No prefix' },
+              { value: 'tag', label: `[${firstTag}]`, description: t('prefixTagNote', { tag: firstTag }) },
+              { value: 'dash', label: '-', description: t('prefixDashNote') },
+              { value: 'none', label: t('none'), description: t('prefixNoneNote') },
             ]}
             value={prefix}
             onChange={choosePrefix}
           />
           <ChoiceRow
-            label="Text direction"
-            description="Default: RTL only for an RTL CC language."
+            label={t('textDirection')}
+            description={t('textDirectionNote')}
             choices={[
-              { value: 'default', label: 'Default', description: 'As YouTube shows it' },
-              { value: 'ltr', label: 'LTR', description: 'Left to right' },
-              { value: 'rtl', label: 'RTL', description: 'Right to left' },
+              { value: 'default', label: t('directionDefault'), description: t('directionDefaultNote') },
+              { value: 'ltr', label: 'LTR', description: t('directionLtrNote') },
+              { value: 'rtl', label: 'RTL', description: t('directionRtlNote') },
             ]}
             value={direction}
             onChange={chooseDirection}
           />
           <ChoiceRow<StreamStyle | 'off'>
-            label="Stream words"
-            description="No effect if YouTube doesn't stream them."
+            label={t('streamWords')}
+            description={t('streamWordsNote')}
             choices={[
-              { value: 'off', label: 'Off', description: 'Each line shows whole' },
-              { value: 'appear', label: 'Appear', description: 'Words appear as they are spoken' },
-              { value: 'fill', label: 'Fill', description: 'Whole line; spoken words light up and stay lit' },
-              { value: 'word', label: 'Word', description: 'Whole line; only the word being spoken is lit' },
+              { value: 'off', label: t('streamOff'), description: t('streamOffNote') },
+              { value: 'appear', label: t('streamAppear'), description: t('streamAppearNote') },
+              { value: 'fill', label: t('streamFill'), description: t('streamFillNote') },
+              { value: 'word', label: t('streamWord'), description: t('streamWordNote') },
             ]}
             value={stream ? style : 'off'}
             onChange={chooseStreaming}
@@ -233,19 +235,19 @@ export function Settings({ initial, onBack }: SettingsProps) {
       <hr className="divider" />
 
       <section className="section section-tight">
-        <SectionLabel>Caption position</SectionLabel>
-        <PositionPicker label="Caption position" value={position} onChange={choosePosition} />
+        <SectionLabel>{t('captionPosition')}</SectionLabel>
+        <PositionPicker label={t('captionPosition')} value={position} onChange={choosePosition} />
       </section>
 
       <hr className="divider" />
 
       <button type="button" className="button button-outline button-quiet" onClick={resetAll}>
-        Reset to defaults
+        {t('resetToDefaults')}
       </button>
       {/* A new tab, so a webmail handler (e.g. Gmail) opens there rather than inside the popup. */}
       <a className="contact" href={supportMailto()} target="_blank" rel="noreferrer" title={SUPPORT_EMAIL}>
         <Mail size={14} />
-        Contact Support
+        {t('contactSupport')}
       </a>
     </main>
   );

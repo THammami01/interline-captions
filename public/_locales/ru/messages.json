@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "ru"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "Субтитры YouTube сразу на нескольких языках, по строке на язык, прямо в окне субтитров YouTube."
+  },
+  "free": {
+    "message": "Бесплатно"
+  },
+  "signOut": {
+    "message": "Выйти"
+  },
+  "statusOn": {
+    "message": "Interline включён"
+  },
+  "statusOff": {
+    "message": "Interline выключен"
+  },
+  "onHint": {
+    "message": "Включите субтитры (CC) в любом видео на YouTube, чтобы видеть их на выбранных языках."
+  },
+  "offHint": {
+    "message": "YouTube показывает свои субтитры, пока вы снова не включите это."
+  },
+  "taglineTop": {
+    "message": "Многоязычные субтитры"
+  },
+  "taglineBottom": {
+    "message": "для любого видео на YouTube."
+  },
+  "signInToStart": {
+    "message": "Войдите, чтобы начать"
+  },
+  "settings": {
+    "message": "Настройки"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "outputLanguages": {
+    "message": "Языки"
+  },
+  "languageNumber": {
+    "message": "Язык {n}"
+  },
+  "none": {
+    "message": "Нет"
+  },
+  "remove": {
+    "message": "Убрать"
+  },
+  "removeLanguage": {
+    "message": "Убрать язык {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Сначала выберите язык {n}"
+  },
+  "addLanguage": {
+    "message": "Добавить язык"
+  },
+  "showCcLanguage": {
+    "message": "Язык CC на YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "Последним, если не выбран выше."
+  },
+  "linePrefix": {
+    "message": "Префикс"
+  },
+  "prefixTagNote": {
+    "message": "Код языка, например [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Тире"
+  },
+  "prefixNoneNote": {
+    "message": "Без префикса"
+  },
+  "textDirection": {
+    "message": "Направление"
+  },
+  "textDirectionNote": {
+    "message": "Авто: RTL только для RTL-языка CC."
+  },
+  "directionDefault": {
+    "message": "Авто"
+  },
+  "directionDefaultNote": {
+    "message": "Как показывает YouTube"
+  },
+  "directionLtrNote": {
+    "message": "Слева направо"
+  },
+  "directionRtlNote": {
+    "message": "Справа налево"
+  },
+  "streamWords": {
+    "message": "По словам"
+  },
+  "streamWordsNote": {
+    "message": "Не действует, если YouTube их не шлёт."
+  },
+  "streamOff": {
+    "message": "Нет"
+  },
+  "streamOffNote": {
+    "message": "Каждая строка показывается целиком"
+  },
+  "streamAppear": {
+    "message": "Появл."
+  },
+  "streamAppearNote": {
+    "message": "Слова появляются по мере произнесения"
+  },
+  "streamFill": {
+    "message": "Заливка"
+  },
+  "streamFillNote": {
+    "message": "Вся строка; сказанные слова подсвечиваются и остаются яркими"
+  },
+  "streamWord": {
+    "message": "Слово"
+  },
+  "streamWordNote": {
+    "message": "Вся строка; подсвечено только звучащее слово"
+  },
+  "captionPosition": {
+    "message": "Положение субтитров"
+  },
+  "positionTopLeft": {
+    "message": "Вверху слева"
+  },
+  "positionTopCenter": {
+    "message": "Вверху по центру"
+  },
+  "positionTopRight": {
+    "message": "Вверху справа"
+  },
+  "positionBottomLeft": {
+    "message": "Внизу слева"
+  },
+  "positionBottomCenter": {
+    "message": "Внизу по центру"
+  },
+  "positionBottomRight": {
+    "message": "Внизу справа"
+  },
+  "resetToDefaults": {
+    "message": "Сбросить настройки"
+  },
+  "contactSupport": {
+    "message": "Написать в поддержку"
+  },
+  "signIn": {
+    "message": "Вход"
+  },
+  "googleFailed": {
+    "message": "Не удалось войти через Google. Попробуйте снова или используйте почту."
+  },
+  "sendUnavailable": {
+    "message": "В этой версии вход не настроен."
+  },
+  "sendTooSoon": {
+    "message": "Подождите минуту, прежде чем запросить новый код."
+  },
+  "sendBadEmail": {
+    "message": "Этот адрес почты нельзя использовать."
+  },
+  "sendTemporaryEmail": {
+    "message": "Временные адреса почты не подходят. Укажите свой обычный адрес."
+  },
+  "sendFailed": {
+    "message": "Не удалось отправить код. Попробуйте снова."
+  },
+  "openingGoogle": {
+    "message": "Открываем Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Продолжить с Google"
+  },
+  "or": {
+    "message": "или"
+  },
+  "enterEmail": {
+    "message": "Введите свою почту."
+  },
+  "willSendCode": {
+    "message": "Мы пришлём код для входа."
+  },
+  "email": {
+    "message": "Почта"
+  },
+  "agreeToAll": {
+    "message": "Согласиться со всем"
+  },
+  "emailUpdates": {
+    "message": "Письма о новостях"
+  },
+  "unsubscribeAnytime": {
+    "message": "Отписаться можно в любой момент."
+  },
+  "emailCodes": {
+    "message": "Письма с кодами входа"
+  },
+  "sending": {
+    "message": "Отправка…"
+  },
+  "sendCode": {
+    "message": "Отправить код"
+  },
+  "tooManyTries": {
+    "message": "Слишком много попыток. Подождите минуту и попробуйте снова."
+  },
+  "checkFailed": {
+    "message": "Не удалось проверить код. Попробуйте снова."
+  },
+  "codeRejected": {
+    "message": "Код не подошёл или устарел."
+  },
+  "checkYourEmail": {
+    "message": "Проверьте почту"
+  },
+  "enterCodeSentTo": {
+    "message": "Введите {n}-значный код, отправленный на"
+  },
+  "codeLabel": {
+    "message": "{n}-значный код"
+  },
+  "verifying": {
+    "message": "Проверка…"
+  },
+  "verify": {
+    "message": "Подтвердить"
+  },
+  "resendIn": {
+    "message": "Повторить через {s} с"
+  },
+  "resendCode": {
+    "message": "Отправить код снова"
+  },
+  "signInButton": {
+    "message": "Войдите для многоязычных субтитров — это бесплатно"
+  }
+}

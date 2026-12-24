@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "uk"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "Субтитри YouTube кількома мовами одночасно, по рядку на мову, просто у вікні субтитрів YouTube."
+  },
+  "free": {
+    "message": "Безкоштовно"
+  },
+  "signOut": {
+    "message": "Вийти"
+  },
+  "statusOn": {
+    "message": "Interline увімкнено"
+  },
+  "statusOff": {
+    "message": "Interline вимкнено"
+  },
+  "onHint": {
+    "message": "Увімкніть субтитри (CC) у будь-якому відео на YouTube, щоб бачити їх вибраними мовами."
+  },
+  "offHint": {
+    "message": "YouTube показує власні субтитри, доки ви знову не ввімкнете це."
+  },
+  "taglineTop": {
+    "message": "Багатомовні субтитри"
+  },
+  "taglineBottom": {
+    "message": "для будь-якого відео на YouTube."
+  },
+  "signInToStart": {
+    "message": "Увійдіть, щоб почати"
+  },
+  "settings": {
+    "message": "Налаштування"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "outputLanguages": {
+    "message": "Мови"
+  },
+  "languageNumber": {
+    "message": "Мова {n}"
+  },
+  "none": {
+    "message": "Немає"
+  },
+  "remove": {
+    "message": "Прибрати"
+  },
+  "removeLanguage": {
+    "message": "Прибрати мову {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Спершу виберіть мову {n}"
+  },
+  "addLanguage": {
+    "message": "Додати мову"
+  },
+  "showCcLanguage": {
+    "message": "Мова CC на YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "Останньою, якщо не вибрана вище."
+  },
+  "linePrefix": {
+    "message": "Префікс"
+  },
+  "prefixTagNote": {
+    "message": "Код мови, наприклад [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Тире"
+  },
+  "prefixNoneNote": {
+    "message": "Без префікса"
+  },
+  "textDirection": {
+    "message": "Напрямок"
+  },
+  "textDirectionNote": {
+    "message": "Авто: RTL лише для RTL-мови CC."
+  },
+  "directionDefault": {
+    "message": "Авто"
+  },
+  "directionDefaultNote": {
+    "message": "Як показує YouTube"
+  },
+  "directionLtrNote": {
+    "message": "Зліва направо"
+  },
+  "directionRtlNote": {
+    "message": "Справа наліво"
+  },
+  "streamWords": {
+    "message": "За словами"
+  },
+  "streamWordsNote": {
+    "message": "Не діє, якщо YouTube їх не надсилає."
+  },
+  "streamOff": {
+    "message": "Ні"
+  },
+  "streamOffNote": {
+    "message": "Кожен рядок показується повністю"
+  },
+  "streamAppear": {
+    "message": "Поява"
+  },
+  "streamAppearNote": {
+    "message": "Слова з’являються, коли їх вимовляють"
+  },
+  "streamFill": {
+    "message": "Заливка"
+  },
+  "streamFillNote": {
+    "message": "Увесь рядок; сказані слова підсвічуються й лишаються яскравими"
+  },
+  "streamWord": {
+    "message": "Слово"
+  },
+  "streamWordNote": {
+    "message": "Увесь рядок; підсвічено лише слово, що звучить"
+  },
+  "captionPosition": {
+    "message": "Положення субтитрів"
+  },
+  "positionTopLeft": {
+    "message": "Угорі ліворуч"
+  },
+  "positionTopCenter": {
+    "message": "Угорі по центру"
+  },
+  "positionTopRight": {
+    "message": "Угорі праворуч"
+  },
+  "positionBottomLeft": {
+    "message": "Унизу ліворуч"
+  },
+  "positionBottomCenter": {
+    "message": "Унизу по центру"
+  },
+  "positionBottomRight": {
+    "message": "Унизу праворуч"
+  },
+  "resetToDefaults": {
+    "message": "Скинути налаштування"
+  },
+  "contactSupport": {
+    "message": "Написати в підтримку"
+  },
+  "signIn": {
+    "message": "Вхід"
+  },
+  "googleFailed": {
+    "message": "Не вдалося увійти через Google. Спробуйте ще раз або скористайтеся поштою."
+  },
+  "sendUnavailable": {
+    "message": "У цій версії вхід не налаштовано."
+  },
+  "sendTooSoon": {
+    "message": "Зачекайте хвилину, перш ніж просити новий код."
+  },
+  "sendBadEmail": {
+    "message": "Цю адресу пошти не можна використати."
+  },
+  "sendTemporaryEmail": {
+    "message": "Тимчасові адреси пошти не підходять. Вкажіть свою звичайну адресу."
+  },
+  "sendFailed": {
+    "message": "Не вдалося надіслати код. Спробуйте ще раз."
+  },
+  "openingGoogle": {
+    "message": "Відкриваємо Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Продовжити з Google"
+  },
+  "or": {
+    "message": "або"
+  },
+  "enterEmail": {
+    "message": "Введіть свою пошту."
+  },
+  "willSendCode": {
+    "message": "Ми надішлемо код для входу."
+  },
+  "email": {
+    "message": "Пошта"
+  },
+  "agreeToAll": {
+    "message": "Погодитися з усім"
+  },
+  "emailUpdates": {
+    "message": "Листи про новини"
+  },
+  "unsubscribeAnytime": {
+    "message": "Відписатися можна будь-коли."
+  },
+  "emailCodes": {
+    "message": "Листи з кодами входу"
+  },
+  "sending": {
+    "message": "Надсилання…"
+  },
+  "sendCode": {
+    "message": "Надіслати код"
+  },
+  "tooManyTries": {
+    "message": "Забагато спроб. Зачекайте хвилину й спробуйте ще раз."
+  },
+  "checkFailed": {
+    "message": "Не вдалося перевірити код. Спробуйте ще раз."
+  },
+  "codeRejected": {
+    "message": "Код не підійшов або застарів."
+  },
+  "checkYourEmail": {
+    "message": "Перевірте пошту"
+  },
+  "enterCodeSentTo": {
+    "message": "Введіть {n}-значний код, надісланий на"
+  },
+  "codeLabel": {
+    "message": "{n}-значний код"
+  },
+  "verifying": {
+    "message": "Перевірка…"
+  },
+  "verify": {
+    "message": "Підтвердити"
+  },
+  "resendIn": {
+    "message": "Повторити через {s} с"
+  },
+  "resendCode": {
+    "message": "Надіслати код знову"
+  },
+  "signInButton": {
+    "message": "Увійдіть для багатомовних субтитрів — це безкоштовно"
+  }
+}

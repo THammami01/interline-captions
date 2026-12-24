@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "zh_TW"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "同時以多種語言顯示 YouTube 字幕，每種語言一行，就在 YouTube 本身的字幕框中。"
+  },
+  "free": {
+    "message": "免費"
+  },
+  "signOut": {
+    "message": "登出"
+  },
+  "statusOn": {
+    "message": "Interline 已開啟"
+  },
+  "statusOff": {
+    "message": "Interline 已關閉"
+  },
+  "onHint": {
+    "message": "在任何 YouTube 影片中開啟字幕（CC），即可以你選擇的語言觀看。"
+  },
+  "offHint": {
+    "message": "在你重新開啟之前，YouTube 會顯示自己的字幕。"
+  },
+  "taglineTop": {
+    "message": "多語言字幕"
+  },
+  "taglineBottom": {
+    "message": "適用於任何 YouTube 影片。"
+  },
+  "signInToStart": {
+    "message": "登入以開始使用"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "outputLanguages": {
+    "message": "顯示語言"
+  },
+  "languageNumber": {
+    "message": "語言 {n}"
+  },
+  "none": {
+    "message": "無"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "removeLanguage": {
+    "message": "移除語言 {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "請先選擇語言 {n}"
+  },
+  "addLanguage": {
+    "message": "新增語言"
+  },
+  "showCcLanguage": {
+    "message": "顯示 YouTube 的 CC 語言"
+  },
+  "showCcLanguageNote": {
+    "message": "放在最後，除非上面已選。"
+  },
+  "linePrefix": {
+    "message": "行前綴"
+  },
+  "prefixTagNote": {
+    "message": "語言代碼，如 [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "短橫線"
+  },
+  "prefixNoneNote": {
+    "message": "無前綴"
+  },
+  "textDirection": {
+    "message": "文字方向"
+  },
+  "textDirectionNote": {
+    "message": "預設：僅 CC 語言為 RTL 時用 RTL。"
+  },
+  "directionDefault": {
+    "message": "預設"
+  },
+  "directionDefaultNote": {
+    "message": "與 YouTube 顯示一致"
+  },
+  "directionLtrNote": {
+    "message": "由左至右"
+  },
+  "directionRtlNote": {
+    "message": "由右至左"
+  },
+  "streamWords": {
+    "message": "逐字顯示"
+  },
+  "streamWordsNote": {
+    "message": "YouTube 未逐字提供時無效。"
+  },
+  "streamOff": {
+    "message": "關"
+  },
+  "streamOffNote": {
+    "message": "每行完整顯示"
+  },
+  "streamAppear": {
+    "message": "逐現"
+  },
+  "streamAppearNote": {
+    "message": "字詞隨說話逐一出現"
+  },
+  "streamFill": {
+    "message": "填滿"
+  },
+  "streamFillNote": {
+    "message": "整行顯示，說過的字詞變亮並保持"
+  },
+  "streamWord": {
+    "message": "單字"
+  },
+  "streamWordNote": {
+    "message": "整行顯示，只有正在說的字詞變亮"
+  },
+  "captionPosition": {
+    "message": "字幕位置"
+  },
+  "positionTopLeft": {
+    "message": "左上"
+  },
+  "positionTopCenter": {
+    "message": "上方置中"
+  },
+  "positionTopRight": {
+    "message": "右上"
+  },
+  "positionBottomLeft": {
+    "message": "左下"
+  },
+  "positionBottomCenter": {
+    "message": "下方置中"
+  },
+  "positionBottomRight": {
+    "message": "右下"
+  },
+  "resetToDefaults": {
+    "message": "還原預設值"
+  },
+  "contactSupport": {
+    "message": "聯絡支援"
+  },
+  "signIn": {
+    "message": "登入"
+  },
+  "googleFailed": {
+    "message": "Google 登入失敗。請再試一次，或使用你的電子郵件。"
+  },
+  "sendUnavailable": {
+    "message": "此版本未設定登入功能。"
+  },
+  "sendTooSoon": {
+    "message": "請等待一分鐘再索取新的驗證碼。"
+  },
+  "sendBadEmail": {
+    "message": "無法使用這個電子郵件地址。"
+  },
+  "sendTemporaryEmail": {
+    "message": "無法使用臨時電子郵件，請使用你平常的地址。"
+  },
+  "sendFailed": {
+    "message": "無法傳送驗證碼，請再試一次。"
+  },
+  "openingGoogle": {
+    "message": "正在開啟 Google…"
+  },
+  "continueWithGoogle": {
+    "message": "使用 Google 繼續"
+  },
+  "or": {
+    "message": "或"
+  },
+  "enterEmail": {
+    "message": "請輸入你的電子郵件。"
+  },
+  "willSendCode": {
+    "message": "我們會寄送登入驗證碼給你。"
+  },
+  "email": {
+    "message": "電子郵件"
+  },
+  "agreeToAll": {
+    "message": "全部同意"
+  },
+  "emailUpdates": {
+    "message": "以電子郵件接收最新消息"
+  },
+  "unsubscribeAnytime": {
+    "message": "可隨時取消訂閱。"
+  },
+  "emailCodes": {
+    "message": "以電子郵件接收登入驗證碼"
+  },
+  "sending": {
+    "message": "傳送中…"
+  },
+  "sendCode": {
+    "message": "傳送驗證碼"
+  },
+  "tooManyTries": {
+    "message": "嘗試次數過多，請等待一分鐘後再試。"
+  },
+  "checkFailed": {
+    "message": "無法檢查驗證碼，請再試一次。"
+  },
+  "codeRejected": {
+    "message": "驗證碼無效或已過期。"
+  },
+  "checkYourEmail": {
+    "message": "請查看電子郵件"
+  },
+  "enterCodeSentTo": {
+    "message": "請輸入我們寄出的 {n} 位數驗證碼，收件地址："
+  },
+  "codeLabel": {
+    "message": "{n} 位數驗證碼"
+  },
+  "verifying": {
+    "message": "驗證中…"
+  },
+  "verify": {
+    "message": "驗證"
+  },
+  "resendIn": {
+    "message": "{s} 秒後可重新傳送"
+  },
+  "resendCode": {
+    "message": "重新傳送驗證碼"
+  },
+  "signInButton": {
+    "message": "登入即可使用多語言字幕 — 免費"
+  }
+}

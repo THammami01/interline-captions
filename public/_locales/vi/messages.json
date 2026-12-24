@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "vi"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "Phụ đề YouTube bằng nhiều ngôn ngữ cùng lúc, mỗi ngôn ngữ một dòng, ngay trong khung phụ đề của YouTube."
+  },
+  "free": {
+    "message": "Miễn phí"
+  },
+  "signOut": {
+    "message": "Đăng xuất"
+  },
+  "statusOn": {
+    "message": "Interline đang bật"
+  },
+  "statusOff": {
+    "message": "Interline đang tắt"
+  },
+  "onHint": {
+    "message": "Bật phụ đề (CC) trong bất kỳ video YouTube nào để xem bằng các ngôn ngữ bạn chọn."
+  },
+  "offHint": {
+    "message": "YouTube hiển thị phụ đề riêng cho đến khi bạn bật lại."
+  },
+  "taglineTop": {
+    "message": "Phụ đề đa ngôn ngữ"
+  },
+  "taglineBottom": {
+    "message": "cho mọi video YouTube."
+  },
+  "signInToStart": {
+    "message": "Đăng nhập để bắt đầu"
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "back": {
+    "message": "Quay lại"
+  },
+  "outputLanguages": {
+    "message": "Ngôn ngữ"
+  },
+  "languageNumber": {
+    "message": "Ngôn ngữ {n}"
+  },
+  "none": {
+    "message": "Không"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "removeLanguage": {
+    "message": "Xóa ngôn ngữ {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Hãy chọn Ngôn ngữ {n} trước"
+  },
+  "addLanguage": {
+    "message": "Thêm ngôn ngữ"
+  },
+  "showCcLanguage": {
+    "message": "Hiện ngôn ngữ CC của YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "Ở cuối, trừ khi đã chọn ở trên."
+  },
+  "linePrefix": {
+    "message": "Tiền tố dòng"
+  },
+  "prefixTagNote": {
+    "message": "Mã ngôn ngữ, như [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Gạch ngang"
+  },
+  "prefixNoneNote": {
+    "message": "Không tiền tố"
+  },
+  "textDirection": {
+    "message": "Hướng chữ"
+  },
+  "textDirectionNote": {
+    "message": "Mặc định: RTL chỉ khi CC là RTL."
+  },
+  "directionDefault": {
+    "message": "Mặc định"
+  },
+  "directionDefaultNote": {
+    "message": "Như YouTube hiển thị"
+  },
+  "directionLtrNote": {
+    "message": "Trái sang phải"
+  },
+  "directionRtlNote": {
+    "message": "Phải sang trái"
+  },
+  "streamWords": {
+    "message": "Từng từ"
+  },
+  "streamWordsNote": {
+    "message": "Không có tác dụng nếu YouTube không gửi."
+  },
+  "streamOff": {
+    "message": "Tắt"
+  },
+  "streamOffNote": {
+    "message": "Mỗi dòng hiện đầy đủ"
+  },
+  "streamAppear": {
+    "message": "Hiện"
+  },
+  "streamAppearNote": {
+    "message": "Các từ hiện ra khi được nói"
+  },
+  "streamFill": {
+    "message": "Tô"
+  },
+  "streamFillNote": {
+    "message": "Cả dòng; từ đã nói sáng lên và giữ sáng"
+  },
+  "streamWord": {
+    "message": "Từ"
+  },
+  "streamWordNote": {
+    "message": "Cả dòng; chỉ từ đang nói được làm sáng"
+  },
+  "captionPosition": {
+    "message": "Vị trí phụ đề"
+  },
+  "positionTopLeft": {
+    "message": "Trên cùng bên trái"
+  },
+  "positionTopCenter": {
+    "message": "Trên cùng ở giữa"
+  },
+  "positionTopRight": {
+    "message": "Trên cùng bên phải"
+  },
+  "positionBottomLeft": {
+    "message": "Dưới cùng bên trái"
+  },
+  "positionBottomCenter": {
+    "message": "Dưới cùng ở giữa"
+  },
+  "positionBottomRight": {
+    "message": "Dưới cùng bên phải"
+  },
+  "resetToDefaults": {
+    "message": "Khôi phục mặc định"
+  },
+  "contactSupport": {
+    "message": "Liên hệ hỗ trợ"
+  },
+  "signIn": {
+    "message": "Đăng nhập"
+  },
+  "googleFailed": {
+    "message": "Không đăng nhập được bằng Google. Hãy thử lại hoặc dùng email."
+  },
+  "sendUnavailable": {
+    "message": "Phiên bản này chưa thiết lập đăng nhập."
+  },
+  "sendTooSoon": {
+    "message": "Hãy đợi một phút trước khi yêu cầu mã khác."
+  },
+  "sendBadEmail": {
+    "message": "Không thể dùng địa chỉ email này."
+  },
+  "sendTemporaryEmail": {
+    "message": "Không dùng được email tạm thời. Hãy dùng địa chỉ quen thuộc của bạn."
+  },
+  "sendFailed": {
+    "message": "Không gửi được mã. Hãy thử lại."
+  },
+  "openingGoogle": {
+    "message": "Đang mở Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Tiếp tục với Google"
+  },
+  "or": {
+    "message": "hoặc"
+  },
+  "enterEmail": {
+    "message": "Nhập email của bạn."
+  },
+  "willSendCode": {
+    "message": "Chúng tôi sẽ gửi cho bạn mã đăng nhập."
+  },
+  "email": {
+    "message": "Email"
+  },
+  "agreeToAll": {
+    "message": "Đồng ý tất cả"
+  },
+  "emailUpdates": {
+    "message": "Gửi email về cập nhật"
+  },
+  "unsubscribeAnytime": {
+    "message": "Hủy đăng ký bất cứ lúc nào."
+  },
+  "emailCodes": {
+    "message": "Gửi mã đăng nhập qua email"
+  },
+  "sending": {
+    "message": "Đang gửi…"
+  },
+  "sendCode": {
+    "message": "Gửi mã"
+  },
+  "tooManyTries": {
+    "message": "Thử quá nhiều lần. Hãy đợi một phút rồi thử lại."
+  },
+  "checkFailed": {
+    "message": "Không kiểm tra được mã. Hãy thử lại."
+  },
+  "codeRejected": {
+    "message": "Mã này không đúng hoặc đã hết hạn."
+  },
+  "checkYourEmail": {
+    "message": "Kiểm tra email của bạn"
+  },
+  "enterCodeSentTo": {
+    "message": "Nhập mã {n} chữ số chúng tôi đã gửi tới"
+  },
+  "codeLabel": {
+    "message": "Mã {n} chữ số"
+  },
+  "verifying": {
+    "message": "Đang xác minh…"
+  },
+  "verify": {
+    "message": "Xác minh"
+  },
+  "resendIn": {
+    "message": "Gửi lại sau {s} giây"
+  },
+  "resendCode": {
+    "message": "Gửi lại mã"
+  },
+  "signInButton": {
+    "message": "Đăng nhập để có phụ đề đa ngôn ngữ — miễn phí"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "ja"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "YouTube の字幕を複数の言語で同時に表示。言語ごとに 1 行、YouTube の字幕枠の中に。"
+  },
+  "free": {
+    "message": "無料"
+  },
+  "signOut": {
+    "message": "ログアウト"
+  },
+  "statusOn": {
+    "message": "Interline はオン"
+  },
+  "statusOff": {
+    "message": "Interline はオフ"
+  },
+  "onHint": {
+    "message": "YouTube の動画で字幕（CC）をオンにすると、選んだ言語で表示されます。"
+  },
+  "offHint": {
+    "message": "再びオンにするまで、YouTube は自身の字幕を表示します。"
+  },
+  "taglineTop": {
+    "message": "多言語字幕を"
+  },
+  "taglineBottom": {
+    "message": "すべての YouTube 動画に。"
+  },
+  "signInToStart": {
+    "message": "ログインして始める"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "outputLanguages": {
+    "message": "表示する言語"
+  },
+  "languageNumber": {
+    "message": "言語 {n}"
+  },
+  "none": {
+    "message": "なし"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "removeLanguage": {
+    "message": "言語 {n} を削除"
+  },
+  "pickLanguageFirst": {
+    "message": "先に言語 {n} を選んでください"
+  },
+  "addLanguage": {
+    "message": "言語を追加"
+  },
+  "showCcLanguage": {
+    "message": "YouTube の CC 言語を表示"
+  },
+  "showCcLanguageNote": {
+    "message": "上で選んでいなければ最後に表示。"
+  },
+  "linePrefix": {
+    "message": "行の接頭辞"
+  },
+  "prefixTagNote": {
+    "message": "言語コード（例: [{tag}]）"
+  },
+  "prefixDashNote": {
+    "message": "ダッシュ"
+  },
+  "prefixNoneNote": {
+    "message": "接頭辞なし"
+  },
+  "textDirection": {
+    "message": "文字の方向"
+  },
+  "textDirectionNote": {
+    "message": "既定: CC 言語が RTL の時のみ RTL。"
+  },
+  "directionDefault": {
+    "message": "既定"
+  },
+  "directionDefaultNote": {
+    "message": "YouTube の表示どおり"
+  },
+  "directionLtrNote": {
+    "message": "左から右"
+  },
+  "directionRtlNote": {
+    "message": "右から左"
+  },
+  "streamWords": {
+    "message": "単語ごとに表示"
+  },
+  "streamWordsNote": {
+    "message": "YouTube が送らない場合は無効。"
+  },
+  "streamOff": {
+    "message": "オフ"
+  },
+  "streamOffNote": {
+    "message": "各行を丸ごと表示"
+  },
+  "streamAppear": {
+    "message": "出現"
+  },
+  "streamAppearNote": {
+    "message": "話された単語から順に表示"
+  },
+  "streamFill": {
+    "message": "塗り"
+  },
+  "streamFillNote": {
+    "message": "行全体を表示し、話された単語が明るくなったまま残る"
+  },
+  "streamWord": {
+    "message": "単語"
+  },
+  "streamWordNote": {
+    "message": "行全体を表示し、話している単語だけを明るく"
+  },
+  "captionPosition": {
+    "message": "字幕の位置"
+  },
+  "positionTopLeft": {
+    "message": "左上"
+  },
+  "positionTopCenter": {
+    "message": "上中央"
+  },
+  "positionTopRight": {
+    "message": "右上"
+  },
+  "positionBottomLeft": {
+    "message": "左下"
+  },
+  "positionBottomCenter": {
+    "message": "下中央"
+  },
+  "positionBottomRight": {
+    "message": "右下"
+  },
+  "resetToDefaults": {
+    "message": "初期設定に戻す"
+  },
+  "contactSupport": {
+    "message": "サポートに問い合わせ"
+  },
+  "signIn": {
+    "message": "ログイン"
+  },
+  "googleFailed": {
+    "message": "Google でログインできませんでした。もう一度試すか、メールを使ってください。"
+  },
+  "sendUnavailable": {
+    "message": "このバージョンではログインが設定されていません。"
+  },
+  "sendTooSoon": {
+    "message": "次のコードを求める前に 1 分お待ちください。"
+  },
+  "sendBadEmail": {
+    "message": "このメールアドレスは使えません。"
+  },
+  "sendTemporaryEmail": {
+    "message": "使い捨てメールアドレスは使えません。普段のアドレスをお使いください。"
+  },
+  "sendFailed": {
+    "message": "コードを送信できませんでした。もう一度お試しください。"
+  },
+  "openingGoogle": {
+    "message": "Google を開いています…"
+  },
+  "continueWithGoogle": {
+    "message": "Google で続ける"
+  },
+  "or": {
+    "message": "または"
+  },
+  "enterEmail": {
+    "message": "メールアドレスを入力してください。"
+  },
+  "willSendCode": {
+    "message": "ログインコードをお送りします。"
+  },
+  "email": {
+    "message": "メールアドレス"
+  },
+  "agreeToAll": {
+    "message": "すべてに同意"
+  },
+  "emailUpdates": {
+    "message": "最新情報をメールで受け取る"
+  },
+  "unsubscribeAnytime": {
+    "message": "いつでも配信停止できます。"
+  },
+  "emailCodes": {
+    "message": "ログインコードをメールで受け取る"
+  },
+  "sending": {
+    "message": "送信中…"
+  },
+  "sendCode": {
+    "message": "コードを送信"
+  },
+  "tooManyTries": {
+    "message": "試行回数が多すぎます。1 分待ってからもう一度お試しください。"
+  },
+  "checkFailed": {
+    "message": "コードを確認できませんでした。もう一度お試しください。"
+  },
+  "codeRejected": {
+    "message": "コードが正しくないか、期限切れです。"
+  },
+  "checkYourEmail": {
+    "message": "メールを確認してください"
+  },
+  "enterCodeSentTo": {
+    "message": "次のアドレスに送った {n} 桁のコードを入力"
+  },
+  "codeLabel": {
+    "message": "{n} 桁のコード"
+  },
+  "verifying": {
+    "message": "確認中…"
+  },
+  "verify": {
+    "message": "確認"
+  },
+  "resendIn": {
+    "message": "{s} 秒後に再送信できます"
+  },
+  "resendCode": {
+    "message": "コードを再送信"
+  },
+  "signInButton": {
+    "message": "ログインで多言語字幕 — 無料"
+  }
+}

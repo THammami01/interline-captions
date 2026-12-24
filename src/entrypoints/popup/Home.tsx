@@ -1,4 +1,5 @@
 import { LogOut, Settings as SettingsIcon } from 'lucide-react';
+import { t } from '@/lib/i18n';
 import type { Account } from '@/lib/storage';
 import { Header, Toggle } from './ui';
 
@@ -23,20 +24,18 @@ export function Home({ account, version, enabled, onEnabledChange, onSignIn, onS
             <span className="account-email" title={account.email}>
               {account.email}
             </span>
-            <span className="badge">Free</span>
-            <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
+            <span className="badge">{t('free')}</span>
+            <button type="button" className="icon-button" aria-label={t('signOut')} title={t('signOut')} onClick={onSignOut}>
               <LogOut size={14} />
             </button>
           </div>
           <section className="card">
             <div className="card-head">
-              <h2 className="card-title">{enabled ? 'Interline is on' : 'Interline is off'}</h2>
+              <h2 className="card-title">{enabled ? t('statusOn') : t('statusOff')}</h2>
               <Toggle label="Interline" checked={enabled} onChange={onEnabledChange} />
             </div>
             <p>
-              {enabled
-                ? 'Turn on captions (CC) in any YouTube video to see them in your chosen languages.'
-                : 'YouTube shows its own captions until you turn this back on.'}
+              {enabled ? t('onHint') : t('offHint')}
             </p>
           </section>
         </>
@@ -45,20 +44,20 @@ export function Home({ account, version, enabled, onEnabledChange, onSignIn, onS
           <div className="intro">
             <PlayIcon />
             <p>
-              Multi-language captions
+              {t('taglineTop')}
               <br />
-              for any YouTube video.
+              {t('taglineBottom')}
             </p>
           </div>
           <button type="button" className="button button-primary" onClick={onSignIn}>
-            Sign in to get started
+            {t('signInToStart')}
           </button>
         </>
       )}
       <hr className="divider" />
       <button type="button" className="button button-outline" onClick={onOpenSettings}>
         <SettingsIcon size={16} />
-        Settings
+        {t('settings')}
       </button>
     </main>
   );

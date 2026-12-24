@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "nl"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "YouTube-ondertitels in meerdere talen tegelijk, één regel per taal, in het eigen ondertitelvak van YouTube."
+  },
+  "free": {
+    "message": "Gratis"
+  },
+  "signOut": {
+    "message": "Uitloggen"
+  },
+  "statusOn": {
+    "message": "Interline staat aan"
+  },
+  "statusOff": {
+    "message": "Interline staat uit"
+  },
+  "onHint": {
+    "message": "Zet ondertitels (CC) aan in een YouTube-video om ze in je gekozen talen te zien."
+  },
+  "offHint": {
+    "message": "YouTube toont zijn eigen ondertitels tot je dit weer aanzet."
+  },
+  "taglineTop": {
+    "message": "Meertalige ondertitels"
+  },
+  "taglineBottom": {
+    "message": "voor elke YouTube-video."
+  },
+  "signInToStart": {
+    "message": "Log in om te beginnen"
+  },
+  "settings": {
+    "message": "Instellingen"
+  },
+  "back": {
+    "message": "Terug"
+  },
+  "outputLanguages": {
+    "message": "Talen"
+  },
+  "languageNumber": {
+    "message": "Taal {n}"
+  },
+  "none": {
+    "message": "Geen"
+  },
+  "remove": {
+    "message": "Verwijderen"
+  },
+  "removeLanguage": {
+    "message": "Taal {n} verwijderen"
+  },
+  "pickLanguageFirst": {
+    "message": "Kies eerst taal {n}"
+  },
+  "addLanguage": {
+    "message": "Taal toevoegen"
+  },
+  "showCcLanguage": {
+    "message": "CC-taal van YouTube tonen"
+  },
+  "showCcLanguageNote": {
+    "message": "Als laatste, tenzij hierboven gekozen."
+  },
+  "linePrefix": {
+    "message": "Regelvoorvoegsel"
+  },
+  "prefixTagNote": {
+    "message": "Taalcode, zoals [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Streepje"
+  },
+  "prefixNoneNote": {
+    "message": "Geen voorvoegsel"
+  },
+  "textDirection": {
+    "message": "Tekstrichting"
+  },
+  "textDirectionNote": {
+    "message": "Standaard: RTL alleen bij RTL-CC-taal."
+  },
+  "directionDefault": {
+    "message": "Standaard"
+  },
+  "directionDefaultNote": {
+    "message": "Zoals YouTube het toont"
+  },
+  "directionLtrNote": {
+    "message": "Links naar rechts"
+  },
+  "directionRtlNote": {
+    "message": "Rechts naar links"
+  },
+  "streamWords": {
+    "message": "Per woord"
+  },
+  "streamWordsNote": {
+    "message": "Geen effect als YouTube ze niet streamt."
+  },
+  "streamOff": {
+    "message": "Uit"
+  },
+  "streamOffNote": {
+    "message": "Elke regel verschijnt in zijn geheel"
+  },
+  "streamAppear": {
+    "message": "Erbij"
+  },
+  "streamAppearNote": {
+    "message": "Woorden verschijnen terwijl ze worden uitgesproken"
+  },
+  "streamFill": {
+    "message": "Vullen"
+  },
+  "streamFillNote": {
+    "message": "Hele regel; uitgesproken woorden lichten op en blijven licht"
+  },
+  "streamWord": {
+    "message": "Woord"
+  },
+  "streamWordNote": {
+    "message": "Hele regel; alleen het uitgesproken woord licht op"
+  },
+  "captionPosition": {
+    "message": "Positie ondertitels"
+  },
+  "positionTopLeft": {
+    "message": "Linksboven"
+  },
+  "positionTopCenter": {
+    "message": "Midden boven"
+  },
+  "positionTopRight": {
+    "message": "Rechtsboven"
+  },
+  "positionBottomLeft": {
+    "message": "Linksonder"
+  },
+  "positionBottomCenter": {
+    "message": "Midden onder"
+  },
+  "positionBottomRight": {
+    "message": "Rechtsonder"
+  },
+  "resetToDefaults": {
+    "message": "Standaardwaarden herstellen"
+  },
+  "contactSupport": {
+    "message": "Contact opnemen"
+  },
+  "signIn": {
+    "message": "Inloggen"
+  },
+  "googleFailed": {
+    "message": "Inloggen met Google is mislukt. Probeer het opnieuw of gebruik je e-mail."
+  },
+  "sendUnavailable": {
+    "message": "Inloggen is in deze versie niet ingesteld."
+  },
+  "sendTooSoon": {
+    "message": "Wacht een minuut voordat je een nieuwe code vraagt."
+  },
+  "sendBadEmail": {
+    "message": "Dit e-mailadres kan niet worden gebruikt."
+  },
+  "sendTemporaryEmail": {
+    "message": "Tijdelijke e-mailadressen werken niet. Gebruik je gewone adres."
+  },
+  "sendFailed": {
+    "message": "De code kon niet worden verzonden. Probeer het opnieuw."
+  },
+  "openingGoogle": {
+    "message": "Google openen…"
+  },
+  "continueWithGoogle": {
+    "message": "Doorgaan met Google"
+  },
+  "or": {
+    "message": "of"
+  },
+  "enterEmail": {
+    "message": "Vul je e-mail in."
+  },
+  "willSendCode": {
+    "message": "We sturen je een inlogcode."
+  },
+  "email": {
+    "message": "E-mail"
+  },
+  "agreeToAll": {
+    "message": "Alles accepteren"
+  },
+  "emailUpdates": {
+    "message": "Mail me over updates"
+  },
+  "unsubscribeAnytime": {
+    "message": "Altijd af te melden."
+  },
+  "emailCodes": {
+    "message": "Mail me inlogcodes"
+  },
+  "sending": {
+    "message": "Verzenden…"
+  },
+  "sendCode": {
+    "message": "Code verzenden"
+  },
+  "tooManyTries": {
+    "message": "Te veel pogingen. Wacht een minuut en probeer het dan opnieuw."
+  },
+  "checkFailed": {
+    "message": "De code kon niet worden gecontroleerd. Probeer het opnieuw."
+  },
+  "codeRejected": {
+    "message": "Die code werkte niet of is verlopen."
+  },
+  "checkYourEmail": {
+    "message": "Kijk in je e-mail"
+  },
+  "enterCodeSentTo": {
+    "message": "Vul de {n}-cijferige code in die we stuurden naar"
+  },
+  "codeLabel": {
+    "message": "{n}-cijferige code"
+  },
+  "verifying": {
+    "message": "Controleren…"
+  },
+  "verify": {
+    "message": "Bevestigen"
+  },
+  "resendIn": {
+    "message": "Opnieuw sturen over {s} s"
+  },
+  "resendCode": {
+    "message": "Code opnieuw sturen"
+  },
+  "signInButton": {
+    "message": "Log in voor meertalige ondertitels — het is gratis"
+  }
+}

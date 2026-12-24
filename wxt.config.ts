@@ -21,8 +21,10 @@ export default defineConfig({
   // instead of letting WXT launch a fresh browser profile.
   webExt: { disabled: true },
   manifest: {
-    name: 'Interline',
-    description: "YouTube captions in several languages at once, one line per language, inside YouTube's own caption box.",
+    // In the browser's language, from public/_locales; English when Interline has none for it.
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     permissions: ['storage'],
     web_accessible_resources: [{ resources: [BUTTON_FONT.path], matches: ['https://www.youtube.com/*'] }],
   },

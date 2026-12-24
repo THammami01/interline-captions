@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "fr"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "Les sous-titres YouTube en plusieurs langues à la fois, une ligne par langue, dans le cadre de sous-titres de YouTube."
+  },
+  "free": {
+    "message": "Gratuit"
+  },
+  "signOut": {
+    "message": "Se déconnecter"
+  },
+  "statusOn": {
+    "message": "Interline est activé"
+  },
+  "statusOff": {
+    "message": "Interline est désactivé"
+  },
+  "onHint": {
+    "message": "Activez les sous-titres (CC) dans une vidéo YouTube pour les voir dans vos langues."
+  },
+  "offHint": {
+    "message": "YouTube affiche ses propres sous-titres jusqu’à ce que vous le réactiviez."
+  },
+  "taglineTop": {
+    "message": "Sous-titres multilingues"
+  },
+  "taglineBottom": {
+    "message": "pour toute vidéo YouTube."
+  },
+  "signInToStart": {
+    "message": "Se connecter pour commencer"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "back": {
+    "message": "Retour"
+  },
+  "outputLanguages": {
+    "message": "Langues"
+  },
+  "languageNumber": {
+    "message": "Langue {n}"
+  },
+  "none": {
+    "message": "Aucune"
+  },
+  "remove": {
+    "message": "Retirer"
+  },
+  "removeLanguage": {
+    "message": "Retirer la langue {n}"
+  },
+  "pickLanguageFirst": {
+    "message": "Choisissez d’abord la langue {n}"
+  },
+  "addLanguage": {
+    "message": "Ajouter une langue"
+  },
+  "showCcLanguage": {
+    "message": "Langue CC de YouTube"
+  },
+  "showCcLanguageNote": {
+    "message": "En dernier, sauf si choisie plus haut."
+  },
+  "linePrefix": {
+    "message": "Préfixe"
+  },
+  "prefixTagNote": {
+    "message": "Code de langue, comme [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Tiret"
+  },
+  "prefixNoneNote": {
+    "message": "Sans préfixe"
+  },
+  "textDirection": {
+    "message": "Sens du texte"
+  },
+  "textDirectionNote": {
+    "message": "Défaut : RTL pour une langue CC RTL."
+  },
+  "directionDefault": {
+    "message": "Défaut"
+  },
+  "directionDefaultNote": {
+    "message": "Comme YouTube l’affiche"
+  },
+  "directionLtrNote": {
+    "message": "De gauche à droite"
+  },
+  "directionRtlNote": {
+    "message": "De droite à gauche"
+  },
+  "streamWords": {
+    "message": "Mot à mot"
+  },
+  "streamWordsNote": {
+    "message": "Sans effet si YouTube ne les diffuse pas."
+  },
+  "streamOff": {
+    "message": "Non"
+  },
+  "streamOffNote": {
+    "message": "Chaque ligne s’affiche en entier"
+  },
+  "streamAppear": {
+    "message": "Apparaître"
+  },
+  "streamAppearNote": {
+    "message": "Les mots apparaissent quand ils sont prononcés"
+  },
+  "streamFill": {
+    "message": "Remplir"
+  },
+  "streamFillNote": {
+    "message": "Ligne entière ; les mots prononcés s’allument et le restent"
+  },
+  "streamWord": {
+    "message": "Mot"
+  },
+  "streamWordNote": {
+    "message": "Ligne entière ; seul le mot prononcé est allumé"
+  },
+  "captionPosition": {
+    "message": "Position des sous-titres"
+  },
+  "positionTopLeft": {
+    "message": "En haut à gauche"
+  },
+  "positionTopCenter": {
+    "message": "En haut au centre"
+  },
+  "positionTopRight": {
+    "message": "En haut à droite"
+  },
+  "positionBottomLeft": {
+    "message": "En bas à gauche"
+  },
+  "positionBottomCenter": {
+    "message": "En bas au centre"
+  },
+  "positionBottomRight": {
+    "message": "En bas à droite"
+  },
+  "resetToDefaults": {
+    "message": "Réinitialiser"
+  },
+  "contactSupport": {
+    "message": "Contacter le support"
+  },
+  "signIn": {
+    "message": "Connexion"
+  },
+  "googleFailed": {
+    "message": "La connexion Google a échoué. Réessayez ou utilisez votre e-mail."
+  },
+  "sendUnavailable": {
+    "message": "La connexion n’est pas configurée dans cette version."
+  },
+  "sendTooSoon": {
+    "message": "Attendez une minute avant de demander un autre code."
+  },
+  "sendBadEmail": {
+    "message": "Cette adresse e-mail ne peut pas être utilisée."
+  },
+  "sendTemporaryEmail": {
+    "message": "Les adresses e-mail temporaires ne sont pas acceptées. Utilisez votre adresse habituelle."
+  },
+  "sendFailed": {
+    "message": "Impossible d’envoyer le code. Réessayez."
+  },
+  "openingGoogle": {
+    "message": "Ouverture de Google…"
+  },
+  "continueWithGoogle": {
+    "message": "Continuer avec Google"
+  },
+  "or": {
+    "message": "ou"
+  },
+  "enterEmail": {
+    "message": "Saisissez votre e-mail."
+  },
+  "willSendCode": {
+    "message": "Nous vous enverrons un code de connexion."
+  },
+  "email": {
+    "message": "E-mail"
+  },
+  "agreeToAll": {
+    "message": "Tout accepter"
+  },
+  "emailUpdates": {
+    "message": "M’écrire sur les nouveautés"
+  },
+  "unsubscribeAnytime": {
+    "message": "Désabonnement à tout moment."
+  },
+  "emailCodes": {
+    "message": "M’envoyer les codes de connexion"
+  },
+  "sending": {
+    "message": "Envoi…"
+  },
+  "sendCode": {
+    "message": "Envoyer le code"
+  },
+  "tooManyTries": {
+    "message": "Trop d’essais. Attendez une minute, puis réessayez."
+  },
+  "checkFailed": {
+    "message": "Impossible de vérifier le code. Réessayez."
+  },
+  "codeRejected": {
+    "message": "Ce code n’a pas fonctionné ou a expiré."
+  },
+  "checkYourEmail": {
+    "message": "Consultez vos e-mails"
+  },
+  "enterCodeSentTo": {
+    "message": "Saisissez le code à {n} chiffres envoyé à"
+  },
+  "codeLabel": {
+    "message": "Code à {n} chiffres"
+  },
+  "verifying": {
+    "message": "Vérification…"
+  },
+  "verify": {
+    "message": "Vérifier"
+  },
+  "resendIn": {
+    "message": "Renvoyer dans {s} s"
+  },
+  "resendCode": {
+    "message": "Renvoyer le code"
+  },
+  "signInButton": {
+    "message": "Connectez-vous pour des sous-titres multilingues — c’est gratuit"
+  }
+}

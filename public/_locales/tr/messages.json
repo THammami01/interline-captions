@@ -1,0 +1,248 @@
+{
+  "locale": {
+    "message": "tr"
+  },
+  "extName": {
+    "message": "Interline"
+  },
+  "extDescription": {
+    "message": "YouTube altyazıları aynı anda birden çok dilde, her dil bir satırda, YouTube'un kendi altyazı kutusunda."
+  },
+  "free": {
+    "message": "Ücretsiz"
+  },
+  "signOut": {
+    "message": "Çıkış yap"
+  },
+  "statusOn": {
+    "message": "Interline açık"
+  },
+  "statusOff": {
+    "message": "Interline kapalı"
+  },
+  "onHint": {
+    "message": "Seçtiğin dillerde görmek için herhangi bir YouTube videosunda altyazıları (CC) aç."
+  },
+  "offHint": {
+    "message": "Bunu yeniden açana kadar YouTube kendi altyazılarını gösterir."
+  },
+  "taglineTop": {
+    "message": "Çok dilli altyazılar"
+  },
+  "taglineBottom": {
+    "message": "her YouTube videosu için."
+  },
+  "signInToStart": {
+    "message": "Başlamak için giriş yap"
+  },
+  "settings": {
+    "message": "Ayarlar"
+  },
+  "back": {
+    "message": "Geri"
+  },
+  "outputLanguages": {
+    "message": "Diller"
+  },
+  "languageNumber": {
+    "message": "Dil {n}"
+  },
+  "none": {
+    "message": "Yok"
+  },
+  "remove": {
+    "message": "Kaldır"
+  },
+  "removeLanguage": {
+    "message": "Dil {n} kaldır"
+  },
+  "pickLanguageFirst": {
+    "message": "Önce Dil {n} seç"
+  },
+  "addLanguage": {
+    "message": "Dil ekle"
+  },
+  "showCcLanguage": {
+    "message": "YouTube CC dilini göster"
+  },
+  "showCcLanguageNote": {
+    "message": "Yukarıda seçili değilse en sonda."
+  },
+  "linePrefix": {
+    "message": "Satır öneki"
+  },
+  "prefixTagNote": {
+    "message": "Dil kodu, örn. [{tag}]"
+  },
+  "prefixDashNote": {
+    "message": "Tire"
+  },
+  "prefixNoneNote": {
+    "message": "Önek yok"
+  },
+  "textDirection": {
+    "message": "Yazı yönü"
+  },
+  "textDirectionNote": {
+    "message": "Varsayılan: yalnız RTL CC dilinde RTL."
+  },
+  "directionDefault": {
+    "message": "Varsay."
+  },
+  "directionDefaultNote": {
+    "message": "YouTube'un gösterdiği gibi"
+  },
+  "directionLtrNote": {
+    "message": "Soldan sağa"
+  },
+  "directionRtlNote": {
+    "message": "Sağdan sola"
+  },
+  "streamWords": {
+    "message": "Akış"
+  },
+  "streamWordsNote": {
+    "message": "YouTube akış vermezse etkisizdir."
+  },
+  "streamOff": {
+    "message": "Kapalı"
+  },
+  "streamOffNote": {
+    "message": "Her satır bütün olarak görünür"
+  },
+  "streamAppear": {
+    "message": "Belir"
+  },
+  "streamAppearNote": {
+    "message": "Kelimeler söylendikçe belirir"
+  },
+  "streamFill": {
+    "message": "Doldur"
+  },
+  "streamFillNote": {
+    "message": "Tüm satır; söylenen kelimeler yanar ve yanık kalır"
+  },
+  "streamWord": {
+    "message": "Kelime"
+  },
+  "streamWordNote": {
+    "message": "Tüm satır; yalnızca söylenen kelime yanar"
+  },
+  "captionPosition": {
+    "message": "Altyazı konumu"
+  },
+  "positionTopLeft": {
+    "message": "Sol üst"
+  },
+  "positionTopCenter": {
+    "message": "Üst orta"
+  },
+  "positionTopRight": {
+    "message": "Sağ üst"
+  },
+  "positionBottomLeft": {
+    "message": "Sol alt"
+  },
+  "positionBottomCenter": {
+    "message": "Alt orta"
+  },
+  "positionBottomRight": {
+    "message": "Sağ alt"
+  },
+  "resetToDefaults": {
+    "message": "Varsayılanlara dön"
+  },
+  "contactSupport": {
+    "message": "Destekle iletişim"
+  },
+  "signIn": {
+    "message": "Giriş yap"
+  },
+  "googleFailed": {
+    "message": "Google ile giriş olmadı. Tekrar dene ya da e-postanı kullan."
+  },
+  "sendUnavailable": {
+    "message": "Bu sürümde giriş ayarlanmamış."
+  },
+  "sendTooSoon": {
+    "message": "Yeni bir kod istemeden önce bir dakika bekle."
+  },
+  "sendBadEmail": {
+    "message": "Bu e-posta adresi kullanılamaz."
+  },
+  "sendTemporaryEmail": {
+    "message": "Geçici e-posta adresleri kullanılamaz. Her zamanki adresini dene."
+  },
+  "sendFailed": {
+    "message": "Kod gönderilemedi. Tekrar dene."
+  },
+  "openingGoogle": {
+    "message": "Google açılıyor…"
+  },
+  "continueWithGoogle": {
+    "message": "Google ile devam et"
+  },
+  "or": {
+    "message": "veya"
+  },
+  "enterEmail": {
+    "message": "E-postanı gir."
+  },
+  "willSendCode": {
+    "message": "Sana bir giriş kodu göndereceğiz."
+  },
+  "email": {
+    "message": "E-posta"
+  },
+  "agreeToAll": {
+    "message": "Tümünü kabul et"
+  },
+  "emailUpdates": {
+    "message": "Yenilikleri e-postayla al"
+  },
+  "unsubscribeAnytime": {
+    "message": "İstediğin zaman abonelikten çık."
+  },
+  "emailCodes": {
+    "message": "Giriş kodlarını e-postayla al"
+  },
+  "sending": {
+    "message": "Gönderiliyor…"
+  },
+  "sendCode": {
+    "message": "Kodu gönder"
+  },
+  "tooManyTries": {
+    "message": "Çok fazla deneme. Bir dakika bekleyip tekrar dene."
+  },
+  "checkFailed": {
+    "message": "Kod kontrol edilemedi. Tekrar dene."
+  },
+  "codeRejected": {
+    "message": "Bu kod çalışmadı ya da süresi doldu."
+  },
+  "checkYourEmail": {
+    "message": "E-postanı kontrol et"
+  },
+  "enterCodeSentTo": {
+    "message": "Şu adrese gönderdiğimiz {n} haneli kodu gir:"
+  },
+  "codeLabel": {
+    "message": "{n} haneli kod"
+  },
+  "verifying": {
+    "message": "Doğrulanıyor…"
+  },
+  "verify": {
+    "message": "Doğrula"
+  },
+  "resendIn": {
+    "message": "{s} sn sonra yeniden gönder"
+  },
+  "resendCode": {
+    "message": "Kodu yeniden gönder"
+  },
+  "signInButton": {
+    "message": "Çok dilli altyazılar için giriş yap — ücretsiz"
+  }
+}
